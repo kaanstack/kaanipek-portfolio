@@ -56,6 +56,18 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
+  function findQuickAnswer(question) {
+    const q = question.toLocaleLowerCase("tr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    // Only route clear, well-known FAQ intents locally. Ambiguous claims still go to Gemini.
+    if (/(staj|internship|intern|iletisim|contact|e-?posta|email|mail)/i.test(q)) return knowledge[3];
+    if (/(proje|project|calisma|work samples)/i.test(q)) return knowledge[2];
+    if (/(teknoloji|technology|tech stack|programlama dili|programming language)/i.test(q)) return knowledge[1];
+    if (/(\\bcv\\b|ozgecmis|resume)/i.test(q)) return knowledge[5];
+    if (/(\\bgithub\\b|repo|repository)/i.test(q)) return knowledge[7];
+    if (/(hangi universite|universite|university|ogrenci|student|kimdir|who is|hakkinda|about kaan)/i.test(q)) return knowledge[0];
+    return null;
+  }
+
   function findKnownAnswer(question) {
     const normalize = value => value
       .toLocaleLowerCase(isEnglish() ? "en" : "tr")
@@ -101,9 +113,17 @@
     input.disabled = true;
     sendButton.disabled = true;
     status.textContent = copy("Yanıt hazırlanıyor…", "Thinking…");
-    const loading = addMessage(copy("Bir saniye…", "One moment…"), "bot");
+    const loading = addMessage(copy("Hızlıca hazırlıyorum", "Preparing your answer"), "bot");
+    loading.classList.add("assistant-message-loading");
 
     try {
+      const quick = findQuickAnswer(question);
+      if (quick) {
+        loading.remove();
+        addLinkedAnswer(quick);
+        conversation.push({ role: "assistant", content: copy(quick.tr, quick.en) });
+        return;
+      }
       const reply = await getAiAnswer();
       loading.remove();
       addMessage(reply, "bot");
