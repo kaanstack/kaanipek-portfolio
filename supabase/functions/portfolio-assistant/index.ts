@@ -45,10 +45,10 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
 
   try {
-    const openAiKey = Deno.env.get("OPENAI_API_KEY");
+    const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!openAiKey) return json({ error: "Assistant is not configured yet." }, 503, origin);
+    if (!geminiApiKey) return json({ error: "Assistant is not configured yet." }, 503, origin);
     if (!supabaseUrl || !serviceRoleKey) return json({ error: "Server configuration is incomplete." }, 500, origin);
 
     const rawBody = await req.text();
@@ -104,39 +104,41 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Too many messages. Please try again later." }, 429, origin);
     }
 
-    const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+    const aiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${openAiKey}`,
+        "x-goog-api-key": geminiApiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-6-luna",
-        instructions: SYSTEM_INSTRUCTIONS,
-        input: validMessages,
-        max_output_tokens: 350,
-        store: false,
+        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
+        contents: validMessages.map((message) => ({
+          role: message.role === "assistant" ? "model" : "user",
+          parts: [{ text: message.content }],
+        })),
+        generationConfig: {
+          maxOutputTokens: 350,
+          temperature: 0.65,
+        },
       }),
       signal: AbortSignal.timeout(25_000),
     });
 
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
-      console.error("OpenAI request failed:", aiResponse.status, errorText.slice(0, 500));
+      console.error("Gemini request failed:", aiResponse.status, errorText.slice(0, 500));
       return json({ error: "AI provider request failed." }, 502, origin);
     }
 
     const result = await aiResponse.json();
-    const outputText = Array.isArray(result.output)
-      ? result.output.flatMap((item: Record<string, unknown>) =>
-          item.type === "message" && Array.isArray(item.content)
-            ? item.content
-                .filter((part: Record<string, unknown>) => part.type === "output_text" && typeof part.text === "string")
-                .map((part: Record<string, unknown>) => part.text as string)
-            : []
-        ).join("\\n")
+    const candidateParts = result?.candidates?.[0]?.content?.parts;
+    const outputText = Array.isArray(candidateParts)
+      ? candidateParts
+          .filter((part: Record<string, unknown>) => typeof part.text === "string")
+          .map((part: Record<string, unknown>) => part.text as string)
+          .join("\n")
       : "";
-    const reply = (typeof result.output_text === "string" ? result.output_text : outputText).trim();
+    const reply = outputText.trim();
     if (!reply) return json({ error: "AI provider returned an empty response." }, 502, origin);
     return json({ reply }, 200, origin);
   } catch (error) {
