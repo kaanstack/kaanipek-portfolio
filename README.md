@@ -11,7 +11,7 @@ The project brings together a personal profile, selected projects, technical rea
 - **Responsive portfolio:** profile, technical focus areas, experience, skills, and selected projects.
 - **Technical blog:** searchable and category-filtered posts, featured article presentation, article details, and an authenticated authoring workflow.
 - **Tech Radar:** technology stories sourced from Hacker News, category filtering, incremental loading, and individual story pages. Story metadata and discussion links lead back to their original sources.
-- **Support tickets:** public ticket submission and ticket-status lookup through restricted Supabase RPC functions.
+- **Support tickets:** public ticket submission and status lookup through a Supabase Edge Function, with server-side validation and IP/email rate limiting.
 - **Admin dashboard:** authenticated ticket management, search and status filters, pagination, ticket archive/restore, and a site-version log.
 - **UI details:** responsive layouts, light/dark theme support, Turkish/English portfolio copy, and accessibility-minded interaction states.
 
@@ -49,9 +49,10 @@ The portfolio is intentionally framework-free. The repository's frontend does **
 │   ├── news-detail.js      # Story detail rendering
 │   └── _redirects          # Netlify route redirects
 └── supabase/
-    ├── ticket-system.sql   # Initial ticket tables, policies, and RPC functions
-    ├── admin-uid-fix.sql   # Admin policy UUID correction
-    └── admin-panel-v2.sql  # Ticket archive and site-version migration
+    ├── ticket-system.sql   # Initial ticket tables and access policies
+    ├── functions/
+    │   └── submit-ticket/  # Validated, rate-limited public ticket endpoint
+    └── migrations/         # Applied production security and RLS migrations
 ```
 
 ## Supabase setup
@@ -59,13 +60,12 @@ The portfolio is intentionally framework-free. The repository's frontend does **
 The frontend expects a Supabase project with the required database objects, authentication, and Storage configuration.
 
 1. Create a Supabase project.
-2. Run the SQL files in the `supabase/` directory in the intended order:
-   - `ticket-system.sql`
-   - `admin-uid-fix.sql`
-   - `admin-panel-v2.sql`
-3. Configure the blog data tables and the `blog-covers` Storage bucket for the blog feature.
-4. Create/enable the administrator account in Supabase Auth and ensure the admin user ID used by the project's access policies matches that account.
-5. Review Row Level Security (RLS), Storage policies, and RPC permissions before exposing the site publicly.
+2. Apply the base schema and blog setup SQL files in `supabase/`.
+3. Apply the versioned SQL files in `supabase/migrations/` in chronological order.
+4. Deploy `supabase/functions/submit-ticket/index.ts` as the `submit-ticket` Edge Function.
+5. Configure the `blog-covers` Storage bucket with the documented public-read, editor-upload, 5 MB, and image MIME restrictions.
+6. Create/enable the administrator account in Supabase Auth and ensure its user ID matches the owner ID used by the access policies.
+7. Keep the service-role key only in Supabase Edge Function secrets; never expose it in browser code.
 
 The browser uses a **publishable/anonymous** Supabase key. This key is designed for client-side use and is not a secret; access must be protected by RLS and least-privilege policies. **Never put a Supabase service-role key, database password, or other private credential in frontend files or commit them to this repository.**
 
@@ -94,7 +94,10 @@ Development work is carried out on the `redesign/dark-portfolio` branch and revi
 
 - Tech Radar presents story information and links to the original publisher/Hacker News discussion; it does not reproduce full third-party articles.
 - Automatic translation is best-effort and may fall back to the original headline.
-- Public ticket lookup is intentionally limited to ticket status metadata; personal contact details and message contents must remain private.
+- Public ticket lookup is intentionally limited to ticket status metadata; personal contact details and message contents remain private.
+- Public ticket creation and lookup are served by `submit-ticket`, not direct anonymous table access or the legacy public RPCs. The endpoint validates input and applies hashed IP/email rate limits.
+- Blog role-check SECURITY DEFINER helpers live in the non-exposed `private` schema; public wrappers run as SECURITY INVOKER.
+- Production database changes are tracked in `supabase/migrations/`. Keep this directory synchronized whenever a production migration is applied.
 - Keep credentials, personal data, and production-only configuration out of commits.
 
 ## Author
