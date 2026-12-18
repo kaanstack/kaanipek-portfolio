@@ -58,6 +58,7 @@
 
   function findQuickAnswer(question) {
     const q = question.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      .replace(/ı/g, "i");
     // Only route clear, well-known FAQ intents locally. Ambiguous claims still go to Gemini.
     if (/(staj|internship|intern)/i.test(q)) return knowledge[3];
     if (/(kisa bilgi|kisa bilgilendirme|bilgilendir|kendini tanit|kendini anlat|genel bilgi|kisaca anlat|kisa tanitim|introduce yourself|brief introduction|quick overview|short summary)/i.test(q)) return knowledge[0];
