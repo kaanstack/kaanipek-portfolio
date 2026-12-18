@@ -84,11 +84,16 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && root.classList.contains("is-open")) setOpen(false);
   });
-  document.querySelectorAll(".lang-btn").forEach(button => button.addEventListener("click", () => {
+  function renderLanguage() {
     status.textContent = copy("Portföy asistanı", "Portfolio assistant");
     input.placeholder = copy("Bir soru yaz...", "Ask a question...");
-    root.querySelector(".assistant-title").textContent = "Kaan's Assistant";
-  }));
-  status.textContent = copy("Portföy asistanı", "Portfolio assistant");
-  input.placeholder = copy("Bir soru yaz...", "Ask a question...");
+    root.querySelector(".assistant-title").textContent = copy("Kaan'ın Asistanı", "Kaan's Assistant");
+    root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
+    root.querySelector(".assistant-disclaimer").textContent = copy("Yanıtlar portföydeki doğrulanmış bilgilere dayanır.", "Answers are based on verified portfolio information.");
+    root.querySelector(".assistant-suggestions button:nth-child(1)").textContent = copy("Kaan hakkında", "About Kaan");
+    root.querySelector(".assistant-suggestions button:nth-child(2)").textContent = copy("Projeler", "Projects");
+    root.querySelector(".assistant-suggestions button:nth-child(3)").textContent = copy("Staj / İletişim", "Internship / Contact");
+  }
+  document.querySelectorAll(".lang-btn").forEach(button => button.addEventListener("click", renderLanguage));
+  renderLanguage();
 })();
