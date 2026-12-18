@@ -173,6 +173,18 @@
   }
 
   toggle.addEventListener("click", () => setOpen(!root.classList.contains("is-open")));
+  panel.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    const focusable = [...panel.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href]")];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  document.addEventListener("pointerdown", event => {
+    if (root.classList.contains("is-open") && !root.contains(event.target)) setOpen(false);
+  });
   close.addEventListener("click", () => setOpen(false));
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -194,8 +206,8 @@
     if (welcome) welcome.textContent = copy("Merhaba! Ben Kaan'ın dijital asistanıyım. Portföyü, projeleri ve teknik ilgi alanlarını keşfetmene yardımcı olabilirim.", "Hi! I'm Kaan's digital assistant. I can help you explore his portfolio, projects and technical interests.");
     root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
     root.querySelector(".assistant-disclaimer").textContent = copy(
-      "Gizlilik: Mesajlar Google Gemini ücretsiz hizmetine gönderilebilir; Google bunları ürünlerini geliştirmek için kullanabilir ve insan değerlendiriciler inceleyebilir. Şifre, kişisel veya gizli bilgi paylaşmayın.",
-      "Privacy: Messages may be sent to Google's free Gemini service; Google may use them to improve its products and human reviewers may inspect them. Do not share passwords, personal or confidential information."
+      "Mesajların yanıt oluşturmak için sunucu tarafında yapılandırılmış yapay zekâ sağlayıcısına iletilir. Şifre, ödeme bilgisi veya hassas, kişisel ya da gizli bilgi paylaşma.",
+      "Your messages are sent to the server-configured AI provider to generate replies. Do not share passwords, payment details, or sensitive, personal, or confidential information."
     );
     root.querySelector(".assistant-suggestions button:nth-child(1)").textContent = copy("Kaan hakkında", "About Kaan");
     root.querySelector(".assistant-suggestions button:nth-child(2)").textContent = copy("Projeler", "Projects");
