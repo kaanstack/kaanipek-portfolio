@@ -60,6 +60,7 @@
     const q = question.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     // Only route clear, well-known FAQ intents locally. Ambiguous claims still go to Gemini.
     if (/(staj|internship|intern)/i.test(q)) return knowledge[3];
+    if (/(kisa bilgi|kisa bilgilendirme|bilgilendir|kendini tanit|kendini anlat|genel bilgi|kisaca anlat|kisa tanitim|introduce yourself|brief introduction|quick overview|short summary)/i.test(q)) return knowledge[0];
     if (/(iletisim|contact|e-?posta|email|mail)/i.test(q)) return knowledge[6];
     if (/(proje|project|calisma|work samples)/i.test(q)) return knowledge[2];
     if (/(teknoloji|technology|tech stack|programlama dili|programming language)/i.test(q)) return knowledge[1];
