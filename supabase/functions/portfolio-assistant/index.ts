@@ -127,7 +127,16 @@ Deno.serve(async (req: Request) => {
     }
 
     const result = await aiResponse.json();
-    const reply = typeof result.output_text === "string" ? result.output_text.trim() : "";
+    const outputText = Array.isArray(result.output)
+      ? result.output.flatMap((item: Record<string, unknown>) =>
+          item.type === "message" && Array.isArray(item.content)
+            ? item.content
+                .filter((part: Record<string, unknown>) => part.type === "output_text" && typeof part.text === "string")
+                .map((part: Record<string, unknown>) => part.text as string)
+            : []
+        ).join("\\n")
+      : "";
+    const reply = (typeof result.output_text === "string" ? result.output_text : outputText).trim();
     if (!reply) return json({ error: "AI provider returned an empty response." }, 502, origin);
     return json({ reply }, 200, origin);
   } catch (error) {
