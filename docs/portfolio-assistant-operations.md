@@ -10,7 +10,7 @@
 
 ## Recommended provider: Cloudflare Workers AI
 
-The function supports Cloudflare Workers AI through the account REST API. The default model is `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. Check the model's current license and pricing before enabling it.
+The function supports Cloudflare Workers AI through the account REST API. The default model is `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. Cloudflare's model page currently lists approximately $0.293 per million input tokens and $2.253 per million output tokens; pricing can change, so verify the current rate before enabling it. Check the model's license as well.
 
 In the Cloudflare dashboard:
 
