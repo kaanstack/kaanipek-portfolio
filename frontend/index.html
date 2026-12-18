@@ -433,5 +433,39 @@
     <script defer src="github-integration.js"></script>
     <script defer src="development-journal.js"></script>
     <script defer src="projects.js"></script>
+
+    <!-- PORTFOLIO ASSISTANT -->
+    <div id="vki-assistant" class="vki-assistant">
+        <section class="assistant-panel" role="dialog" aria-label="Kaan's Assistant" aria-hidden="true">
+            <header class="assistant-header">
+                <div class="assistant-avatar" aria-hidden="true">K</div>
+                <div class="assistant-heading">
+                    <strong class="assistant-title">Kaan's Assistant</strong>
+                    <span class="assistant-status">Portföy asistanı</span>
+                </div>
+                <button type="button" class="assistant-close" aria-label="Close assistant">×</button>
+            </header>
+            <div class="assistant-messages" aria-live="polite" aria-relevant="additions">
+                <div class="assistant-message assistant-message-bot">Merhaba! Ben Kaan'ın dijital asistanıyım. Portföy, projeler ve teknik ilgi alanları hakkında sorularını yanıtlayabilirim.</div>
+            </div>
+            <div class="assistant-suggestions" aria-label="Suggested questions">
+                <button type="button" data-question-tr="Kaan hakkında bilgi ver" data-question-en="Tell me about Kaan">Kaan hakkında</button>
+                <button type="button" data-question-tr="Projeleri neler?" data-question-en="What projects has he built?">Projeler</button>
+                <button type="button" data-question-tr="Staj için nasıl iletişim kurabilirim?" data-question-en="How can I contact him about an internship?">Staj / İletişim</button>
+            </div>
+            <form class="assistant-form">
+                <label class="sr-only" for="assistantInput">Your message</label>
+                <input id="assistantInput" class="assistant-input" type="text" maxlength="500" autocomplete="off" placeholder="Bir soru yaz..." required>
+                <button class="assistant-send" type="submit" aria-label="Send message">↗</button>
+            </form>
+            <p class="assistant-disclaimer">Yanıtlar portföydeki doğrulanmış bilgilere dayanır.</p>
+        </section>
+        <button type="button" class="assistant-toggle" aria-label="Open Kaan's Assistant" aria-expanded="false">
+            <span class="assistant-toggle-icon" aria-hidden="true">✳</span>
+            <span class="assistant-toggle-label">Ask Kaan</span>
+        </button>
+    </div>
+
+    <script defer src="assistant.js"></script>
 </body>
 </html>
