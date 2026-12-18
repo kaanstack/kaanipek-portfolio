@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     const forwarded = req.headers.get("x-forwarded-for")?.split(",").map((v) => v.trim()).filter(Boolean);
     const clientIp = req.headers.get("cf-connecting-ip") ||
       req.headers.get("x-real-ip") ||
-      forwarded?.[0] ||
+      forwarded?.[forwarded.length - 1] ||
       "unknown";
     const ipHash = await sha256(serviceRoleKey + ":ip:" + clientIp);
 
