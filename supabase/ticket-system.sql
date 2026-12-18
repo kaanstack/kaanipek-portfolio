@@ -31,6 +31,7 @@ with check (auth.uid() = '03347b3f-833f-4ff0-97d0-2dd1e4348b3f'::uuid);
 
 revoke all on public.tickets from anon, authenticated;
 grant select, insert, update, delete on public.tickets to authenticated;
+grant select, insert on public.tickets to service_role;
 
 create or replace function public.set_ticket_updated_at()
 returns trigger
