@@ -151,8 +151,8 @@
     root.querySelector(".assistant-title").textContent = copy("Kaan'ın Asistanı", "Kaan's Assistant");
     root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
     root.querySelector(".assistant-disclaimer").textContent = copy(
-      "Yanıtlar yapay zekâ tarafından oluşturulur; önemli bilgiler için Kaan ile iletişime geçin.",
-      "Replies are AI-generated; contact Kaan to verify important details."
+      "Bu sohbet Google Gemini ile işlenir. Ücretsiz hizmet kapsamında mesajlar Google tarafından ürünlerini geliştirmek için kullanılabilir ve insan incelemesine konu olabilir. Şifre veya hassas bilgi paylaşmayın.",
+      "This chat is processed by Google Gemini. Under the free service, messages may be used by Google to improve its products and may be reviewed by humans. Do not share passwords or sensitive information."
     );
     root.querySelector(".assistant-suggestions button:nth-child(1)").textContent = copy("Kaan hakkında", "About Kaan");
     root.querySelector(".assistant-suggestions button:nth-child(2)").textContent = copy("Projeler", "Projects");
