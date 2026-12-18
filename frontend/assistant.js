@@ -16,7 +16,9 @@
   const conversation = [];
   let busy = false;
   const welcome = root.querySelector(".assistant-message-bot");
+  const disclaimer = root.querySelector(".assistant-disclaimer");
   const MAX_VISIBLE_MESSAGES = 40;
+  let activeProvider = "unknown";
 
   const isEnglish = () => document.documentElement.lang.toLowerCase().startsWith("en");
   const copy = (tr, en) => isEnglish() ? en : tr;
@@ -199,16 +201,57 @@
     if (event.key === "Escape" && root.classList.contains("is-open")) setOpen(false);
   });
 
+  function renderPrivacyNotice() {
+    let message = copy(
+      "Mesajların yanıt oluşturmak için sunucu tarafında yapılandırılmış yapay zekâ sağlayıcısına iletilir. Şifre, ödeme bilgisi veya hassas, kişisel ya da gizli bilgi paylaşma.",
+      "Your messages are sent to the server-configured AI provider to generate replies. Do not share passwords, payment details, or sensitive, personal, or confidential information."
+    );
+    let href = "";
+    if (activeProvider === "gemini") {
+      message = copy(
+        "Mesajlar Google Gemini API'ye gönderilir. Veri kullanımı hizmet katmanına bağlıdır; ücretsiz kullanımda içerik ürün iyileştirme için kullanılabilir ve insan değerlendiricilerce incelenebilir. Hassas bilgi paylaşma.",
+        "Messages are sent to the Google Gemini API. Data use depends on the service tier; on the unpaid tier, content may be used to improve products and reviewed by humans. Do not share sensitive information."
+      );
+      href = "https://ai.google.dev/gemini-api/terms";
+    } else if (activeProvider === "cloudflare") {
+      message = copy(
+        "Mesajlar Cloudflare Workers AI ile işlenir. Cloudflare standart durumsuz çıkarımda içeriklerin işlem sonrası tutulmadığını ve model eğitimi için kullanılmadığını belirtir; istisnalar ve model lisansı geçerlidir. Hassas bilgi paylaşma.",
+        "Messages are processed by Cloudflare Workers AI. Cloudflare says standard stateless inference content is not retained after processing or used for model training; exceptions and model licenses apply. Do not share sensitive information."
+      );
+      href = "https://developers.cloudflare.com/workers-ai/platform/data-usage/";
+    }
+    disclaimer.replaceChildren(document.createTextNode(message + " "));
+    if (href) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = copy("Veri işleme ayrıntıları", "Data handling details");
+      disclaimer.append(link);
+    }
+  }
+
+  async function loadProviderInfo() {
+    const client = window.vkiSupabaseClient;
+    if (!client?.functions?.invoke) return;
+    try {
+      const { data, error } = await client.functions.invoke("portfolio-assistant", { method: "GET" });
+      if (!error && (data?.provider === "gemini" || data?.provider === "cloudflare")) {
+        activeProvider = data.provider;
+        renderPrivacyNotice();
+      }
+    } catch (error) {
+      console.warn("Assistant provider notice could not be loaded:", error?.message || error);
+    }
+  }
+
   function renderLanguage() {
     status.textContent = copy("Yapay zekâ destekli portföy asistanı", "AI-powered portfolio assistant");
     input.placeholder = copy("Bir soru yaz...", "Ask a question...");
     root.querySelector(".assistant-title").textContent = copy("Kaan'ın Asistanı", "Kaan's Assistant");
     if (welcome) welcome.textContent = copy("Merhaba! Ben Kaan'ın dijital asistanıyım. Portföyü, projeleri ve teknik ilgi alanlarını keşfetmene yardımcı olabilirim.", "Hi! I'm Kaan's digital assistant. I can help you explore his portfolio, projects and technical interests.");
     root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
-    root.querySelector(".assistant-disclaimer").textContent = copy(
-      "Mesajların yanıt oluşturmak için sunucu tarafında yapılandırılmış yapay zekâ sağlayıcısına iletilir. Şifre, ödeme bilgisi veya hassas, kişisel ya da gizli bilgi paylaşma.",
-      "Your messages are sent to the server-configured AI provider to generate replies. Do not share passwords, payment details, or sensitive, personal, or confidential information."
-    );
+    renderPrivacyNotice();
     root.querySelector(".assistant-suggestions button:nth-child(1)").textContent = copy("Kaan hakkında", "About Kaan");
     root.querySelector(".assistant-suggestions button:nth-child(2)").textContent = copy("Projeler", "Projects");
     root.querySelector(".assistant-suggestions button:nth-child(3)").textContent = copy("Staj / İletişim", "Internship / Contact");
@@ -216,4 +259,5 @@
 
   document.querySelectorAll(".lang-btn").forEach(button => button.addEventListener("click", renderLanguage));
   renderLanguage();
+  loadProviderInfo();
 })();
