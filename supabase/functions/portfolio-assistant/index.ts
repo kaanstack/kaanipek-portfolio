@@ -80,7 +80,8 @@ Deno.serve(async (req: Request) => {
       if (!clean || clean.length > 1200) return null;
       return { role, content: clean };
     });
-    if (messages.some((item) => item === null) || messages[messages.length - 1]?.role !== "user") {
+    const validMessages = messages.filter((item): item is NonNullable<typeof item> => item !== null);
+    if (validMessages.length !== messages.length || validMessages[validMessages.length - 1]?.role !== "user") {
       return json({ error: "Invalid conversation messages." }, 400, origin);
     }
 
