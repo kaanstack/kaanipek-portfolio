@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     // X-Forwarded-For / X-Real-IP values supplied by the browser.
     const clientIp = req.headers.get("cf-connecting-ip");
     if (!clientIp) return json({ error: "Client address could not be verified." }, 503);
-    const ipHash = await sha256(serviceRoleKey + ":ip:" + clientIp);
+    const ipHash = await sha256(serviceRoleKey + ":ip:create:" + clientIp);
 
     if (action === "create") {
       const name = String(body?.p_name || "").trim();
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
         return json({ error: "Invalid ticket reference." }, 400);
       }
       const statusLimit = await admin.rpc("consume_ticket_rate_limit", {
-        p_ip_hash: ipHash, p_max_requests: 30, p_window_seconds: 900,
+        p_ip_hash: await sha256(serviceRoleKey + ":ip:status:" + clientIp), p_max_requests: 30, p_window_seconds: 900,
       });
       if (statusLimit.error) return json({ error: "Status service is temporarily unavailable." }, 503);
       if (statusLimit.data !== true) return json({ error: "Too many requests. Please try again later." }, 429);
