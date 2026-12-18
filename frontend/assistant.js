@@ -151,10 +151,11 @@
         conversation.push({ role: "assistant", content: copy(quick.tr, quick.en) });
         return;
       }
-      const reply = await getAiAnswer();
       loading.remove();
-      addMessage(reply, "bot");
-      conversation.push({ role: "assistant", content: reply });
+      addMessage(copy(
+        "Bu konuda henüz hazır bir yanıtım yok. Kaan'a Ticket & İletişim bölümünden ulaşabilirsin.",
+        "I don't have a prepared answer for that yet. You can contact Kaan through the Ticket & Contact section."
+      ), "bot");
     } catch (error) {
       loading.remove();
       // Do not leave an unanswered user turn in the model history.
@@ -169,7 +170,7 @@
       busy = false;
       input.disabled = false;
       sendButton.disabled = false;
-      status.textContent = copy("Yapay zekâ destekli portföy asistanı", "AI-powered portfolio assistant");
+      status.textContent = copy("Portföy asistanı · Hazır yanıtlar", "Portfolio assistant · Quick answers");
       input.focus();
     }
   }
@@ -203,8 +204,8 @@
 
   function renderPrivacyNotice() {
     let message = copy(
-      "Mesajların yanıt oluşturmak için sunucu tarafında yapılandırılmış yapay zekâ sağlayıcısına iletilir. Şifre, ödeme bilgisi veya hassas, kişisel ya da gizli bilgi paylaşma.",
-      "Your messages are sent to the server-configured AI provider to generate replies. Do not share passwords, payment details, or sensitive, personal, or confidential information."
+      "Bu sürüm yalnızca portföydeki hazır yanıtları kullanır. Yazdığın mesajlar harici bir yapay zekâ sağlayıcısına gönderilmez.",
+      "This version uses prepared portfolio answers only. Your messages are not sent to an external AI provider."
     );
     let href = "";
     if (activeProvider === "gemini") {
@@ -259,5 +260,5 @@
 
   document.querySelectorAll(".lang-btn").forEach(button => button.addEventListener("click", renderLanguage));
   renderLanguage();
-  loadProviderInfo();
+
 })();
