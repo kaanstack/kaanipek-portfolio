@@ -98,6 +98,7 @@ $function$;
 revoke all on function public.grant_blog_editor(uuid) from public;
 revoke all on function public.revoke_blog_editor(uuid) from public;
 grant execute on function public.grant_blog_editor(uuid) to authenticated;
+grant execute on function public.revoke_blog_editor(uuid) to authenticated;
 
 -- Remove the legacy direct browser RPCs. Edge Function uses service_role and
 -- reads/writes only the ticket fields it needs.
