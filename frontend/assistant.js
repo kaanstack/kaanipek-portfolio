@@ -16,6 +16,7 @@
   const conversation = [];
   let busy = false;
   const welcome = root.querySelector(".assistant-message-bot");
+  const MAX_VISIBLE_MESSAGES = 40;
 
   const isEnglish = () => document.documentElement.lang.toLowerCase().startsWith("en");
   const copy = (tr, en) => isEnglish() ? en : tr;
@@ -62,6 +63,7 @@
     if (who === "bot") appendSafeFormatting(item, text);
     else item.textContent = text;
     messagesEl.append(item);
+    while (messagesEl.children.length > MAX_VISIBLE_MESSAGES) messagesEl.firstElementChild?.remove();
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return item;
   }
@@ -78,12 +80,13 @@
     link.addEventListener("click", () => setOpen(false));
     wrapper.append(paragraph, link);
     messagesEl.append(wrapper);
+    while (messagesEl.children.length > MAX_VISIBLE_MESSAGES) messagesEl.firstElementChild?.remove();
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
   function findQuickAnswer(question) {
     const q = question.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
-    // Only route clear, well-known FAQ intents locally. Ambiguous claims still go to Gemini.
+    // Only route clear, well-known FAQ intents locally. Ambiguous claims go to the configured AI provider.
     if (/(staj|internship|intern)/i.test(q)) return knowledge[3];
     if (/(kisa bilgi|kisa bilgilendirme|bilgilendir|kendini tanit|kendini anlat|genel bilgi|kisaca anlat|kisa tanitim|introduce yourself|brief introduction|quick overview|short summary)/i.test(q)) return knowledge[0];
     if (/(iletisim|contact|e-?posta|email|mail)/i.test(q)) return knowledge[6];
@@ -93,18 +96,6 @@
     if (/(github|repo|repository)/i.test(q)) return knowledge[7];
     if (/(hangi universite|universite|university|ogrenci|student|kimdir|who is|hakkinda|about kaan)/i.test(q)) return knowledge[0];
     return null;
-  }
-
-  function findKnownAnswer(question) {
-    const normalize = value => value
-      .toLocaleLowerCase(isEnglish() ? "en" : "tr")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    const normalizedQuestion = normalize(question);
-    return knowledge
-      .flatMap(entry => entry.keys.map(key => ({ entry, key: normalize(key) })))
-      .filter(item => normalizedQuestion.includes(item.key))
-      .sort((a, b) => b.key.length - a.key.length)[0]?.entry;
   }
 
   function setOpen(open) {
@@ -120,7 +111,7 @@
     if (!client?.functions?.invoke) throw new Error("assistant_unavailable");
     // Keep the model history bounded and ensure it begins with a user turn.
     // A rolling window can otherwise start with a locally answered assistant turn.
-    const history = conversation.slice(-10);
+    const history = conversation.slice(-10).map(message => ({ role: message.role, content: message.content }));
     while (history.length && history[0].role !== "user") history.shift();
     if (!history.length || history[history.length - 1]?.role !== "user") {
       throw new Error("invalid_assistant_history");
