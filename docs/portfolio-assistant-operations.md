@@ -6,6 +6,7 @@
 - Provider credentials stay in Supabase Edge Function secrets; they must never be added to frontend files or Netlify environment variables exposed to the browser.
 - The function enforces the allow-listed website origins, request-size and message validation, a 12-request / 15-minute IP rate limit, bounded output, and an 18-second provider timeout.
 - The assistant only answers from the public portfolio facts embedded in its system instructions.
+- A read-only GET request reports the active provider so the browser can display the matching data-handling notice and link before visitors submit messages.
 
 ## Recommended provider: Cloudflare Workers AI
 
