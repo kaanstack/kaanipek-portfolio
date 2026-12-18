@@ -104,30 +104,44 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Too many messages. Please try again later." }, 429, origin);
     }
 
-    const aiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
+    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+    const geminiBody = JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
+      contents: validMessages.map((message) => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{ text: message.content }],
+      })),
+      generationConfig: {
+        maxOutputTokens: 350,
+        temperature: 0.65,
+      },
+    });
+    const requestGemini = () => fetch(geminiUrl, {
       method: "POST",
       headers: {
         "x-goog-api-key": geminiApiKey,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
-        contents: validMessages.map((message) => ({
-          role: message.role === "assistant" ? "model" : "user",
-          parts: [{ text: message.content }],
-        })),
-        generationConfig: {
-          maxOutputTokens: 350,
-          temperature: 0.65,
-        },
-      }),
+      body: geminiBody,
       signal: AbortSignal.timeout(25_000),
     });
+
+    let aiResponse = await requestGemini();
+    // Gemini may briefly return 503 during provider overload. Retry once only;
+    // do not retry quota/rate-limit responses such as 429.
+    if (aiResponse.status === 503) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      aiResponse = await requestGemini();
+    }
 
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error("Gemini request failed:", aiResponse.status, errorText.slice(0, 500));
-      return json({ error: "AI provider request failed." }, 502, origin);
+      return json(
+        { error: "AI provider request failed." },
+        aiResponse.status === 503 ? 503 : 502,
+        origin,
+      );
     }
 
     const result = await aiResponse.json();
