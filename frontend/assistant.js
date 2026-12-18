@@ -18,7 +18,7 @@
     { keys:["hakkında","about","kim","kaan","veysel"], tr:"Veysel Kaan İpek, KTO Karatay Üniversitesi Bilgisayar Mühendisliği öğrencisi. Kurumsal yazılım, ERP süreçleri ve sistem teknolojilerine odaklanıyor.", en:"Veysel Kaan İpek is a Computer Engineering student at KTO Karatay University, interested in enterprise software, ERP processes and systems technology.", link:"#about", labelTr:"Hakkımda", labelEn:"About" },
     { keys:["teknoloji","technology","stack","dil","languages","hangi teknoloj"], tr:"Portföyde öne çıkan alanlar: C, HTML, CSS, JavaScript, Git/GitHub, Supabase, Linux, Bash, Cloudflare, DNS/TLS ve DevOps/CI/CD.", en:"Highlighted areas include C, HTML, CSS, JavaScript, Git/GitHub, Supabase, Linux, Bash, Cloudflare, DNS/TLS and DevOps/CI/CD.", link:"#experience", labelTr:"Teknik odak", labelEn:"Tech focus" },
     { keys:["proje","project","çalışma","work"], tr:"Öne çıkan çalışmalar arasında kaanipek.net.tr bulut ve ağ altyapısı, Ticket & Talep Yönetim Sistemi ve Hacker News tabanlı Tech Radar bulunuyor.", en:"Featured work includes the kaanipek.net.tr cloud and network setup, a ticket management system, and a Hacker News-powered Tech Radar.", link:"#projects", labelTr:"Projeler", labelEn:"Projects" },
-    { keys:["staj","intern","iş","career","kariyer","işbirliği","collaboration"], tr:"Staj, kariyer fırsatı veya proje iş birliği için sitenin Ticket & İletişim bölümünden takip numaralı talep oluşturabilirsiniz.", en:"For internship opportunities, career enquiries or project collaboration, you can submit a trackable request through the Ticket & Contact section.", link:"#ticket", labelTr:"Ticket oluştur", labelEn:"Create a ticket" },
+    { keys:["staj","intern","career","kariyer","işbirliği","collaboration"], tr:"Staj, kariyer fırsatı veya proje iş birliği için sitenin Ticket & İletişim bölümünden takip numaralı talep oluşturabilirsiniz.", en:"For internship opportunities, career enquiries or project collaboration, you can submit a trackable request through the Ticket & Contact section.", link:"#ticket", labelTr:"Ticket oluştur", labelEn:"Create a ticket" },
     { keys:["blog","yazı","article","gelişim","journal"], tr:"Teknik yazılar ve gelişim notları Teknik Blog ile Gelişim Günlüğü bölümlerinde yayınlanıyor.", en:"Technical articles and learning notes are available in the Technical Blog and Development Journal.", link:"/blog", labelTr:"Teknik blog", labelEn:"Technical blog" },
     { keys:["cv","özgeçmiş","resume","pdf"], tr:"Türkçe ve İngilizce CV'yi ana sayfadaki CV Görüntüle alanından inceleyebilirsiniz.", en:"You can view the Turkish and English resumes using the View CV control on the homepage.", link:"#top", labelTr:"Ana sayfa", labelEn:"Homepage" },
     { keys:["iletişim","contact","email","e-posta","mail"], tr:"E-posta: iletisim@kaanipek.net.tr. Ayrıca Ticket & İletişim bölümünden mesaj bırakabilirsiniz.", en:"Email: iletisim@kaanipek.net.tr. You can also leave a message through the Ticket & Contact section.", link:"#ticket", labelTr:"İletişim", labelEn:"Contact" },
@@ -35,8 +35,13 @@
     messages.scrollTop = messages.scrollHeight;
   }
   function answer(question) {
-    const q = question.toLocaleLowerCase(isEnglish() ? "en" : "tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const found = knowledge.find(entry => entry.keys.some(key => q.includes(key.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))));
+    const normalize = value => value.toLocaleLowerCase(isEnglish() ? "en" : "tr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    const q = normalize(question);
+    const matches = knowledge
+      .flatMap(entry => entry.keys.map(key => ({ entry, key: normalize(key) })))
+      .filter(item => q.includes(item.key))
+      .sort((a, b) => b.key.length - a.key.length);
+    const found = matches[0]?.entry;
     if (found) {
       const link = document.createElement("a");
       link.className = "assistant-answer-link";
