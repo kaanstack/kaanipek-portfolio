@@ -196,8 +196,8 @@
     if (welcome) welcome.textContent = copy("Merhaba! Ben Kaan'ın dijital asistanıyım. Portföyü, projeleri ve teknik ilgi alanlarını keşfetmene yardımcı olabilirim.", "Hi! I'm Kaan's digital assistant. I can help you explore his portfolio, projects and technical interests.");
     root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
     root.querySelector(".assistant-disclaimer").textContent = copy(
-      "Gizlilik: Mesajlarınız yanıt oluşturmak için Google Gemini üzerinden işlenir. Lütfen şifre veya hassas bilgi paylaşmayın.",
-      "Privacy: Your messages are processed by Google Gemini to generate responses. Please do not share passwords or sensitive information."
+      "Gizlilik: Bazı mesajlar yanıt oluşturmak için Google Gemini üzerinden işlenebilir. Lütfen şifre veya hassas bilgi paylaşmayın.",
+      "Privacy: Some messages may be processed by Google Gemini to generate responses. Please do not share passwords or sensitive information."
     );
     root.querySelector(".assistant-suggestions button:nth-child(1)").textContent = copy("Kaan hakkında", "About Kaan");
     root.querySelector(".assistant-suggestions button:nth-child(2)").textContent = copy("Projeler", "Projects");
