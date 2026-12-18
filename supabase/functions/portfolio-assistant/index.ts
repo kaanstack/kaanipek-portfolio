@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model: "gpt-6-luna",
         instructions: SYSTEM_INSTRUCTIONS,
-        input: messages,
+        input: validMessages,
         max_output_tokens: 350,
         store: false,
       }),
