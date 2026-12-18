@@ -2280,7 +2280,7 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
 
 /* ===== Portfolio assistant ===== */
 .vki-assistant { position:fixed; right:24px; bottom:24px; z-index:9998; font-family:inherit; }
-.assistant-toggle { display:flex; align-items:center; gap:10px; min-height:54px; padding:0 19px; border:1px solid rgba(64,220,218,.45); border-radius:999px; color:#f7fbff; background:linear-gradient(135deg,#151d2a,#10151e); box-shadow:0 12px 38px rgba(0,0,0,.38),0 0 24px rgba(49,213,210,.12); cursor:pointer; font:600 .88rem inherit; transition:transform .2s ease,border-color .2s ease; }
+.assistant-toggle { display:flex; align-items:center; gap:10px; min-height:54px; padding:0 19px; border:1px solid rgba(64,220,218,.45); border-radius:999px; color:#f7fbff; background:linear-gradient(135deg,#151d2a,#10151e); box-shadow:0 12px 38px rgba(0,0,0,.38),0 0 24px rgba(49,213,210,.12); cursor:pointer; font-family:inherit; font-size:.88rem; font-weight:600; transition:transform .2s ease,border-color .2s ease; }
 .assistant-toggle:hover { transform:translateY(-3px); border-color:#45d9d4; }
 .assistant-toggle-icon { color:#54e1dc; font-size:1.35rem; }
 .assistant-panel { position:absolute; right:0; bottom:68px; display:flex; flex-direction:column; width:min(390px,calc(100vw - 28px)); height:min(590px,calc(100dvh - 120px)); overflow:hidden; border:1px solid rgba(119,151,174,.25); border-radius:20px; background:#101720; color:#edf4fa; box-shadow:0 24px 80px rgba(0,0,0,.55); opacity:0; visibility:hidden; transform:translateY(12px) scale(.98); transform-origin:bottom right; transition:opacity .18s ease,transform .18s ease,visibility .18s; }
@@ -2300,7 +2300,7 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
 .assistant-answer-link { color:#69ded8; font-weight:650; text-decoration:none; }
 .assistant-suggestions { display:flex; flex-wrap:wrap; gap:7px; padding:0 14px 12px; }
 .assistant-suggestions[hidden] { display:none; }
-.assistant-suggestions button { padding:7px 10px; border:1px solid rgba(82,205,202,.28); border-radius:999px; color:#9de8e3; background:rgba(48,164,163,.08); font:500 .72rem inherit; cursor:pointer; }
+.assistant-suggestions button { padding:7px 10px; border:1px solid rgba(82,205,202,.28); border-radius:999px; color:#9de8e3; background:rgba(48,164,163,.08); font-family:inherit; font-size:.72rem; font-weight:500; cursor:pointer; }
 .assistant-form { display:flex; gap:9px; padding:12px 14px; border-top:1px solid rgba(150,175,195,.14); }
 .assistant-input { min-width:0; flex:1; height:44px; padding:0 13px; border:1px solid rgba(145,169,188,.22); border-radius:12px; outline:none; color:#f3f7fa; background:#0c1219; font:inherit; font-size:.84rem; }
 .assistant-input:focus { border-color:#4bd7d1; box-shadow:0 0 0 3px rgba(75,215,209,.1); }
