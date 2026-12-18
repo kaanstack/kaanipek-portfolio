@@ -247,7 +247,7 @@
   }
 
   function renderLanguage() {
-    status.textContent = copy("Yapay zekâ destekli portföy asistanı", "AI-powered portfolio assistant");
+    status.textContent = copy("Portföy asistanı · Hazır yanıtlar", "Portfolio assistant · Quick answers");
     input.placeholder = copy("Bir soru yaz...", "Ask a question...");
     root.querySelector(".assistant-title").textContent = copy("Kaan'ın Asistanı", "Kaan's Assistant");
     if (welcome) welcome.textContent = copy("Merhaba! Ben Kaan'ın dijital asistanıyım. Portföyü, projeleri ve teknik ilgi alanlarını keşfetmene yardımcı olabilirim.", "Hi! I'm Kaan's digital assistant. I can help you explore his portfolio, projects and technical interests.");
