@@ -157,16 +157,13 @@
       conversation.push({ role: "assistant", content: reply });
     } catch (error) {
       loading.remove();
-      const known = findQuickAnswer(question);
-      if (known) {
-        addLinkedAnswer(known);
-        conversation.push({ role: "assistant", content: copy(known.tr, known.en) });
-      } else {
-        addMessage(copy(
-          "Asistan şu anda yanıt veremiyor. Biraz sonra tekrar deneyebilir veya Ticket & İletişim bölümünden Kaan'a ulaşabilirsiniz.",
-          "The assistant is temporarily unavailable. Please try again shortly or contact Kaan through the Ticket & Contact section."
-        ), "bot");
-      }
+      // Do not leave an unanswered user turn in the model history.
+      // Otherwise the next request could contain consecutive user messages.
+      if (conversation[conversation.length - 1]?.role === "user") conversation.pop();
+      addMessage(copy(
+        "Asistan şu anda yanıt veremiyor. Biraz sonra tekrar deneyebilir veya Ticket & İletişim bölümünden Kaan'a ulaşabilirsiniz.",
+        "The assistant is temporarily unavailable. Please try again shortly or contact Kaan through the Ticket & Contact section."
+      ), "bot");
       console.warn("Portfolio assistant request failed:", error?.message || error);
     } finally {
       busy = false;
