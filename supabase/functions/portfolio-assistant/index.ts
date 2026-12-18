@@ -78,10 +78,11 @@ async function callCloudflare(messages: ChatMessage[], signal: AbortSignal): Pro
   const accountId = Deno.env.get("CLOUDFLARE_ACCOUNT_ID");
   const apiToken = Deno.env.get("CLOUDFLARE_API_TOKEN");
   const model = Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-  if (!accountId || !apiToken) throw new Error("provider_not_configured");
+  if (!accountId || !/^[a-f0-9]{32}$/i.test(accountId) || !apiToken) throw new Error("provider_not_configured");
+  if (!/^@cf\/[a-zA-Z0-9._/-]+$/.test(model)) throw new Error("invalid_provider_model");
 
   const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(model)}`,
+    `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
     {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiToken}`, "Content-Type": "application/json" },
