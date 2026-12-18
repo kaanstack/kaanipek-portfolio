@@ -9,7 +9,7 @@ const ALLOWED_ORIGINS = new Set([
 const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://kaanipek.net.tr",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin",
 });
 
@@ -112,6 +112,13 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   if (origin && !ALLOWED_ORIGINS.has(origin)) return new Response("Forbidden origin", { status: 403 });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
+  if (req.method === "GET") {
+    const provider = (Deno.env.get("AI_PROVIDER") || "gemini").toLowerCase();
+    const model = provider === "cloudflare"
+      ? (Deno.env.get("CLOUDFLARE_AI_MODEL") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
+      : null;
+    return json({ provider, model }, 200, origin);
+  }
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
 
   try {
