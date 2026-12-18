@@ -436,11 +436,11 @@
 
     <!-- PORTFOLIO ASSISTANT -->
     <div id="vki-assistant" class="vki-assistant">
-        <section class="assistant-panel" role="dialog" aria-label="Kaan's Assistant" aria-hidden="true">
+        <section id="assistantPanel" class="assistant-panel" role="dialog" aria-labelledby="assistantTitle" aria-hidden="true">
             <header class="assistant-header">
                 <div class="assistant-avatar" aria-hidden="true">K</div>
                 <div class="assistant-heading">
-                    <strong class="assistant-title">Kaan's Assistant</strong>
+                    <strong id="assistantTitle" class="assistant-title">Kaan's Assistant</strong>
                     <span class="assistant-status">Portföy asistanı</span>
                 </div>
                 <button type="button" class="assistant-close" aria-label="Close assistant">×</button>
@@ -460,7 +460,7 @@
             </form>
             <p class="assistant-disclaimer">Yanıtlar portföydeki doğrulanmış bilgilere dayanır.</p>
         </section>
-        <button type="button" class="assistant-toggle" aria-label="Open Kaan's Assistant" aria-expanded="false">
+        <button type="button" class="assistant-toggle" aria-label="Open Kaan's Assistant" aria-controls="assistantPanel" aria-expanded="false">
             <span class="assistant-toggle-icon" aria-hidden="true">✳</span>
             <span class="assistant-toggle-label">Ask Kaan</span>
         </button>
