@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+
   const root = document.getElementById("vki-assistant");
   if (!root) return;
 
@@ -8,9 +9,13 @@
   const close = root.querySelector(".assistant-close");
   const form = root.querySelector(".assistant-form");
   const input = root.querySelector(".assistant-input");
-  const messages = root.querySelector(".assistant-messages");
+  const messagesEl = root.querySelector(".assistant-messages");
   const suggestions = root.querySelector(".assistant-suggestions");
   const status = root.querySelector(".assistant-status");
+  const sendButton = root.querySelector(".assistant-send");
+  const conversation = [];
+  let busy = false;
+
   const isEnglish = () => document.documentElement.lang.toLowerCase().startsWith("en");
   const copy = (tr, en) => isEnglish() ? en : tr;
 
@@ -31,37 +36,38 @@
     const item = document.createElement("div");
     item.className = "assistant-message assistant-message-" + who;
     item.textContent = text;
-    messages.append(item);
-    messages.scrollTop = messages.scrollHeight;
+    messagesEl.append(item);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return item;
   }
-  function answer(question) {
-    const normalize = value => value.toLocaleLowerCase(isEnglish() ? "en" : "tr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
-    const q = normalize(question);
-    const matches = knowledge
+
+  function addLinkedAnswer(entry) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "assistant-answer";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = copy(entry.tr, entry.en);
+    const link = document.createElement("a");
+    link.className = "assistant-answer-link";
+    link.href = entry.link;
+    link.textContent = copy(entry.labelTr, entry.labelEn) + " ↗";
+    link.addEventListener("click", () => setOpen(false));
+    wrapper.append(paragraph, link);
+    messagesEl.append(wrapper);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function findKnownAnswer(question) {
+    const normalize = value => value
+      .toLocaleLowerCase(isEnglish() ? "en" : "tr")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    const normalizedQuestion = normalize(question);
+    return knowledge
       .flatMap(entry => entry.keys.map(key => ({ entry, key: normalize(key) })))
-      .filter(item => q.includes(item.key))
-      .sort((a, b) => b.key.length - a.key.length);
-    const found = matches[0]?.entry;
-    if (found) {
-      const link = document.createElement("a");
-      link.className = "assistant-answer-link";
-      link.href = found.link;
-      link.textContent = copy(found.labelTr, found.labelEn) + " ↗";
-      link.addEventListener("click", () => setOpen(false));
-      const wrapper = document.createElement("div");
-      wrapper.className = "assistant-answer";
-      const p = document.createElement("p");
-      p.textContent = copy(found.tr, found.en);
-      wrapper.append(p, link);
-      messages.append(wrapper);
-      messages.scrollTop = messages.scrollHeight;
-      return;
-    }
-    addMessage(copy(
-      "Bu konuda doğrulanmış bir bilgim henüz yok. Kaan'a doğrudan ulaşmak veya Ticket & İletişim bölümünden mesaj bırakmak en doğru yol olacaktır.",
-      "I don't have verified information about that yet. The best way to get an accurate answer is to contact Kaan directly or use the Ticket & Contact section."
-    ), "bot");
+      .filter(item => normalizedQuestion.includes(item.key))
+      .sort((a, b) => b.key.length - a.key.length)[0]?.entry;
   }
+
   function setOpen(open) {
     root.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
@@ -69,18 +75,67 @@
     if (open) input.focus();
     else toggle.focus();
   }
-  function send(value) {
+
+  async function getAiAnswer() {
+    const client = window.vkiSupabaseClient;
+    if (!client?.functions?.invoke) throw new Error("assistant_unavailable");
+    const { data, error } = await client.functions.invoke("portfolio-assistant", {
+      body: { messages: conversation.slice(-10) }
+    });
+    if (error) throw error;
+    if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+      throw new Error("empty_assistant_response");
+    }
+    return data.reply.trim();
+  }
+
+  async function send(value) {
     const question = value.trim();
-    if (!question) return;
+    if (!question || busy) return;
+
     addMessage(question, "user");
+    conversation.push({ role: "user", content: question });
     input.value = "";
     suggestions.hidden = true;
-    answer(question);
+    busy = true;
+    input.disabled = true;
+    sendButton.disabled = true;
+    status.textContent = copy("Yanıt hazırlanıyor…", "Thinking…");
+    const loading = addMessage(copy("Bir saniye…", "One moment…"), "bot");
+
+    try {
+      const reply = await getAiAnswer();
+      loading.remove();
+      addMessage(reply, "bot");
+      conversation.push({ role: "assistant", content: reply });
+    } catch (error) {
+      loading.remove();
+      const known = findKnownAnswer(question);
+      if (known) {
+        addLinkedAnswer(known);
+        conversation.push({ role: "assistant", content: copy(known.tr, known.en) });
+      } else {
+        addMessage(copy(
+          "Asistan şu anda yanıt veremiyor. Biraz sonra tekrar deneyebilir veya Ticket & İletişim bölümünden Kaan'a ulaşabilirsiniz.",
+          "The assistant is temporarily unavailable. Please try again shortly or contact Kaan through the Ticket & Contact section."
+        ), "bot");
+      }
+      console.warn("Portfolio assistant request failed:", error?.message || error);
+    } finally {
+      busy = false;
+      input.disabled = false;
+      sendButton.disabled = false;
+      status.textContent = copy("Yapay zekâ destekli portföy asistanı", "AI-powered portfolio assistant");
+      input.focus();
+    }
   }
 
   toggle.addEventListener("click", () => setOpen(!root.classList.contains("is-open")));
   close.addEventListener("click", () => setOpen(false));
-  form.addEventListener("submit", event => { event.preventDefault(); send(input.value); });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    send(input.value);
+  });
   suggestions.addEventListener("click", event => {
     const button = event.target.closest("button[data-question-tr]");
     if (!button) return;
@@ -89,16 +144,21 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && root.classList.contains("is-open")) setOpen(false);
   });
+
   function renderLanguage() {
-    status.textContent = copy("Portföy asistanı", "Portfolio assistant");
+    status.textContent = copy("Yapay zekâ destekli portföy asistanı", "AI-powered portfolio assistant");
     input.placeholder = copy("Bir soru yaz...", "Ask a question...");
     root.querySelector(".assistant-title").textContent = copy("Kaan'ın Asistanı", "Kaan's Assistant");
     root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
-    root.querySelector(".assistant-disclaimer").textContent = copy("Yanıtlar portföydeki doğrulanmış bilgilere dayanır.", "Answers are based on verified portfolio information.");
+    root.querySelector(".assistant-disclaimer").textContent = copy(
+      "Yanıtlar yapay zekâ tarafından oluşturulur; önemli bilgiler için Kaan ile iletişime geçin.",
+      "Replies are AI-generated; contact Kaan to verify important details."
+    );
     root.querySelector(".assistant-suggestions button:nth-child(1)").textContent = copy("Kaan hakkında", "About Kaan");
     root.querySelector(".assistant-suggestions button:nth-child(2)").textContent = copy("Projeler", "Projects");
     root.querySelector(".assistant-suggestions button:nth-child(3)").textContent = copy("Staj / İletişim", "Internship / Contact");
   }
+
   document.querySelectorAll(".lang-btn").forEach(button => button.addEventListener("click", renderLanguage));
   renderLanguage();
 })();
