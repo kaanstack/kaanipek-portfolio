@@ -30,22 +30,32 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceRoleKey) return json({ error: "Server configuration is incomplete." }, 500);
 
-    if (!req.headers.get("apikey")) return json({ error: "Unauthorized." }, 401);
-    const contentLength = Number(req.headers.get("content-length") || 0);
-    if (contentLength > 12_000) return json({ error: "Request too large." }, 413);
+    // The gateway validates the project API key. Bound the actual body bytes
+    // as Content-Length may be absent or misleading on streamed requests.
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 12_000) {
+      return json({ error: "Request too large." }, 413);
+    }
 
-    const body = await req.json();
+    let body: Record<string, unknown>;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return json({ error: "Invalid JSON body." }, 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Invalid request body." }, 400);
+    }
     const action = String(body?.action || "");
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const forwarded = req.headers.get("x-forwarded-for")?.split(",").map((v) => v.trim()).filter(Boolean);
-    const clientIp = req.headers.get("cf-connecting-ip") ||
-      req.headers.get("x-real-ip") ||
-      forwarded?.[forwarded.length - 1] ||
-      "unknown";
-    const ipHash = await sha256(serviceRoleKey + ":ip:" + clientIp);
+    // Supabase's Cloudflare edge supplies this header; do not trust arbitrary
+    // X-Forwarded-For / X-Real-IP values supplied by the browser.
+    const clientIp = req.headers.get("cf-connecting-ip");
+    if (!clientIp) return json({ error: "Client address could not be verified." }, 503);
+    const ipHash = await sha256(serviceRoleKey + ":ip:create:" + clientIp);
 
     if (action === "create") {
       const name = String(body?.p_name || "").trim();
@@ -96,7 +106,7 @@ Deno.serve(async (req) => {
         return json({ error: "Invalid ticket reference." }, 400);
       }
       const statusLimit = await admin.rpc("consume_ticket_rate_limit", {
-        p_ip_hash: ipHash, p_max_requests: 30, p_window_seconds: 900,
+        p_ip_hash: await sha256(serviceRoleKey + ":ip:status:" + clientIp), p_max_requests: 30, p_window_seconds: 900,
       });
       if (statusLimit.error) return json({ error: "Status service is temporarily unavailable." }, 503);
       if (statusLimit.data !== true) return json({ error: "Too many requests. Please try again later." }, 429);
