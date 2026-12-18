@@ -57,9 +57,10 @@
   }
 
   function findQuickAnswer(question) {
-    const q = question.toLocaleLowerCase("tr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    const q = question.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     // Only route clear, well-known FAQ intents locally. Ambiguous claims still go to Gemini.
-    if (/(staj|internship|intern|iletisim|contact|e-?posta|email|mail)/i.test(q)) return knowledge[3];
+    if (/(staj|internship|intern)/i.test(q)) return knowledge[3];
+    if (/(iletisim|contact|e-?posta|email|mail)/i.test(q)) return knowledge[6];
     if (/(proje|project|calisma|work samples)/i.test(q)) return knowledge[2];
     if (/(teknoloji|technology|tech stack|programlama dili|programming language)/i.test(q)) return knowledge[1];
     if (/(\\bcv\\b|ozgecmis|resume)/i.test(q)) return knowledge[5];
@@ -130,7 +131,7 @@
       conversation.push({ role: "assistant", content: reply });
     } catch (error) {
       loading.remove();
-      const known = findKnownAnswer(question);
+      const known = findQuickAnswer(question);
       if (known) {
         addLinkedAnswer(known);
         conversation.push({ role: "assistant", content: copy(known.tr, known.en) });
