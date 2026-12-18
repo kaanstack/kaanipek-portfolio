@@ -48,68 +48,63 @@ create trigger tickets_set_updated_at
 before update on public.tickets
 for each row execute function public.set_ticket_updated_at();
 
-create or replace function public.create_ticket(
-    p_name text,
-    p_email text,
-    p_category text,
-    p_priority text,
-    p_message text
+-- Public ticket creation and status lookup are handled by
+-- supabase/functions/submit-ticket/index.ts. Do not expose direct ticket RPCs.
+-- Apply supabase/migrations/20261218_security_hardening.sql after this schema
+-- to install the private rate-limit store and service-role-only RPC.
+
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to service_role;
+
+create table if not exists private.ticket_rate_limits (
+    ip_hash text primary key check (ip_hash ~ '^[a-f0-9]{64}$'),
+    window_started_at timestamptz not null default now(),
+    request_count integer not null default 0 check (request_count >= 0)
+);
+alter table private.ticket_rate_limits enable row level security;
+revoke all on private.ticket_rate_limits from public, anon, authenticated;
+grant all on private.ticket_rate_limits to service_role;
+
+create or replace function public.consume_ticket_rate_limit(
+    p_ip_hash text,
+    p_max_requests integer default 5,
+    p_window_seconds integer default 900
 )
-returns jsonb
+returns boolean
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $function$
 declare
-    v_ticket_number text;
+    v_count integer;
 begin
-    if length(btrim(coalesce(p_name, ''))) < 2 or length(p_name) > 120 then
-        raise exception 'Invalid name';
-    end if;
-    if length(btrim(coalesce(p_email, ''))) > 254
-       or btrim(p_email) !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$' then
-        raise exception 'Invalid email';
-    end if;
-    if p_category not in ('internship', 'collaboration', 'technical', 'general') then
-        raise exception 'Invalid category';
-    end if;
-    if p_priority not in ('normal', 'high', 'low') then
-        raise exception 'Invalid priority';
-    end if;
-    if length(btrim(coalesce(p_message, ''))) < 5 or length(p_message) > 5000 then
-        raise exception 'Invalid message';
+    if p_ip_hash !~ '^[a-f0-9]{64}$'
+       or p_max_requests < 1 or p_max_requests > 20
+       or p_window_seconds < 60 or p_window_seconds > 3600 then
+        raise exception 'Invalid rate limit parameters';
     end if;
 
-    v_ticket_number := 'VKI-' || to_char(now(), 'YYYY') || '-' ||
-        upper(replace(gen_random_uuid()::text, '-', ''));
+    insert into private.ticket_rate_limits as existing (ip_hash, window_started_at, request_count)
+    values (p_ip_hash, now(), 1)
+    on conflict (ip_hash) do update
+        set window_started_at = case
+            when existing.window_started_at + make_interval(secs => p_window_seconds) <= now()
+            then now() else existing.window_started_at end,
+        request_count = case
+            when existing.window_started_at + make_interval(secs => p_window_seconds) <= now()
+            then 1 else existing.request_count + 1 end
+    returning request_count into v_count;
 
-    insert into public.tickets (ticket_number, name, email, category, priority, message)
-    values (v_ticket_number, btrim(p_name), lower(btrim(p_email)), p_category, p_priority, btrim(p_message));
+    delete from private.ticket_rate_limits
+    where window_started_at < now() - interval '7 days';
 
-    return jsonb_build_object('ticket_number', v_ticket_number);
+    return v_count <= p_max_requests;
 end;
-$$;
+$function$;
 
-create or replace function public.get_ticket_status(p_ticket_number text)
-returns table (
-    ticket_number text,
-    status text,
-    created_at timestamptz
-)
-language sql
-stable
-security definer
-set search_path = public
-as $$
-    select t.ticket_number, t.status, t.created_at
-    from public.tickets t
-    where t.ticket_number = upper(regexp_replace(btrim(coalesce(p_ticket_number, '')), '^#', ''));
-$$;
+revoke all on function public.consume_ticket_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_ticket_rate_limit(text, integer, integer) to service_role;
 
-revoke all on function public.create_ticket(text, text, text, text, text) from public;
-revoke all on function public.get_ticket_status(text) from public;
-grant execute on function public.create_ticket(text, text, text, text, text) to anon, authenticated;
-grant execute on function public.get_ticket_status(text) to anon, authenticated;
-
--- The two RPC functions intentionally return no personal data.
--- Do not add public SELECT access to the tickets table.
+-- The ticket table remains inaccessible to anon/authenticated except through
+-- the admin-only RLS policy. The Edge Function uses service_role server-side.

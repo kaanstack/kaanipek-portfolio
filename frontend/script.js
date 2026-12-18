@@ -437,10 +437,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const timeoutId = setTimeout(() => controller.abort(), 15000);
 
         try {
-            const createResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_ticket`, {
+            const createResponse = await fetch(`${SUPABASE_URL}/functions/v1/submit-ticket`, {
                 method: 'POST',
                 headers: supabaseHeaders,
                 body: JSON.stringify({
+                    action: 'create',
                     p_name: formData.get('name'),
                     p_email: formData.get('email'),
                     p_category: formData.get('category'),
@@ -536,10 +537,10 @@ document.addEventListener('DOMContentLoaded', () => {
         button.textContent = currentLang === 'tr' ? 'Sorgulanıyor…' : 'Checking…';
 
         try {
-            const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_ticket_status`, {
+            const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-ticket`, {
                 method: 'POST',
                 headers: supabaseHeaders,
-                body: JSON.stringify({ p_ticket_number: lookupInput.value.trim() })
+                body: JSON.stringify({ action: 'status', p_ticket_number: lookupInput.value.trim() })
             });
             if (!response.ok) throw new Error(`Ticket lookup HTTP ${response.status}`);
             const rows = await response.json();
