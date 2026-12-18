@@ -118,8 +118,15 @@
   async function getAiAnswer() {
     const client = window.vkiSupabaseClient;
     if (!client?.functions?.invoke) throw new Error("assistant_unavailable");
+    // Keep the model history bounded and ensure it begins with a user turn.
+    // A rolling window can otherwise start with a locally answered assistant turn.
+    const history = conversation.slice(-10);
+    while (history.length && history[0].role !== "user") history.shift();
+    if (!history.length || history[history.length - 1]?.role !== "user") {
+      throw new Error("invalid_assistant_history");
+    }
     const { data, error } = await client.functions.invoke("portfolio-assistant", {
-      body: { messages: conversation.slice(-10) }
+      body: { messages: history }
     });
     if (error) throw error;
     if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
