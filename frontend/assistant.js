@@ -64,8 +64,8 @@
     if (/(iletisim|contact|e-?posta|email|mail)/i.test(q)) return knowledge[6];
     if (/(proje|project|calisma|work samples)/i.test(q)) return knowledge[2];
     if (/(teknoloji|technology|tech stack|programlama dili|programming language)/i.test(q)) return knowledge[1];
-    if (/(\\bcv\\b|ozgecmis|resume)/i.test(q)) return knowledge[5];
-    if (/(\\bgithub\\b|repo|repository)/i.test(q)) return knowledge[7];
+    if (/(cv|ozgecmis|resume)/i.test(q)) return knowledge[5];
+    if (/(github|repo|repository)/i.test(q)) return knowledge[7];
     if (/(hangi universite|universite|university|ogrenci|student|kimdir|who is|hakkinda|about kaan)/i.test(q)) return knowledge[0];
     return null;
   }
