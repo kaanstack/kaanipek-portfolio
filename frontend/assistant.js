@@ -15,6 +15,7 @@
   const sendButton = root.querySelector(".assistant-send");
   const conversation = [];
   let busy = false;
+  const welcome = root.querySelector(".assistant-message-bot");
 
   const isEnglish = () => document.documentElement.lang.toLowerCase().startsWith("en");
   const copy = (tr, en) => isEnglish() ? en : tr;
@@ -32,10 +33,34 @@
     { keys:["konum","nerede","location","where","üniversite","university"], tr:"Kaan, Konya'da KTO Karatay Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim görüyor.", en:"Kaan studies Computer Engineering at KTO Karatay University in Konya, Türkiye.", link:"#about", labelTr:"Hakkımda", labelEn:"About" }
   ];
 
+  function appendSafeFormatting(container, value) {
+    // Render a tiny, safe Markdown subset without injecting HTML.
+    const normalized = String(value).replace(/\\\*/g, "*");
+    const paragraphs = normalized.split(/\n{2,}/);
+    paragraphs.forEach((paragraph, paragraphIndex) => {
+      if (paragraphIndex) container.append(document.createElement("br"));
+      const lines = paragraph.split("\n");
+      lines.forEach((line, lineIndex) => {
+        if (lineIndex) container.append(document.createElement("br"));
+        const parts = line.split(/(\*\*[^*]+\*\*)/g);
+        parts.forEach(part => {
+          if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            container.append(strong);
+          } else {
+            container.append(document.createTextNode(part));
+          }
+        });
+      });
+    });
+  }
+
   function addMessage(text, who) {
     const item = document.createElement("div");
     item.className = "assistant-message assistant-message-" + who;
-    item.textContent = text;
+    if (who === "bot") appendSafeFormatting(item, text);
+    else item.textContent = text;
     messagesEl.append(item);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return item;
@@ -171,6 +196,7 @@
     status.textContent = copy("Yapay zekâ destekli portföy asistanı", "AI-powered portfolio assistant");
     input.placeholder = copy("Bir soru yaz...", "Ask a question...");
     root.querySelector(".assistant-title").textContent = copy("Kaan'ın Asistanı", "Kaan's Assistant");
+    if (welcome) welcome.textContent = copy("Merhaba! Ben Kaan'ın dijital asistanıyım. Portföyü, projeleri ve teknik ilgi alanlarını keşfetmene yardımcı olabilirim.", "Hi! I'm Kaan's digital assistant. I can help you explore his portfolio, projects and technical interests.");
     root.querySelector(".assistant-toggle-label").textContent = copy("Kaan'a Sor", "Ask Kaan");
     root.querySelector(".assistant-disclaimer").textContent = copy(
       "Gizlilik: Mesajlarınız yanıt oluşturmak için Google Gemini üzerinden işlenir. Lütfen şifre veya hassas bilgi paylaşmayın.",
