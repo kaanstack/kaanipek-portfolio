@@ -446,7 +446,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     p_email: formData.get('email'),
                     p_category: formData.get('category'),
                     p_priority: formData.get('priority'),
-                    p_message: formData.get('message')
+                    p_message: formData.get('message'),
+                    p_bot_field: formData.get('bot-field') || ''
                 }),
                 signal: controller.signal
             });

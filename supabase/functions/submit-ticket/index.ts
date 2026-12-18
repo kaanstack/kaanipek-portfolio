@@ -63,6 +63,8 @@ Deno.serve(async (req) => {
       const category = String(body?.p_category || "");
       const priority = String(body?.p_priority || "");
       const message = String(body?.p_message || "").trim();
+      const botField = String(body?.p_bot_field || "").trim();
+      if (botField.length > 0) return json({ error: "Invalid submission." }, 400);
 
       if (name.length < 2 || name.length > 120 || email.length > 254 ||
           !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email) ||
