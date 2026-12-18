@@ -441,7 +441,7 @@
                 <div class="assistant-avatar" aria-hidden="true">K</div>
                 <div class="assistant-heading">
                     <strong id="assistantTitle" class="assistant-title">Kaan's Assistant</strong>
-                    <span class="assistant-status">Portföy asistanı</span>
+                    <span class="assistant-status" role="status" aria-live="polite" aria-atomic="true">Portföy asistanı</span>
                 </div>
                 <button type="button" class="assistant-close" aria-label="Close assistant">×</button>
             </header>
@@ -455,7 +455,7 @@
             </div>
             <form class="assistant-form">
                 <label class="sr-only" for="assistantInput">Your message</label>
-                <input id="assistantInput" class="assistant-input" type="text" maxlength="500" autocomplete="off" placeholder="Bir soru yaz..." required>
+                <input id="assistantInput" class="assistant-input" type="text" aria-label="Ask the portfolio assistant" maxlength="500" autocomplete="off" placeholder="Bir soru yaz..." required>
                 <button class="assistant-send" type="submit" aria-label="Send message">↗</button>
             </form>
             <p class="assistant-disclaimer">Yanıtlar portföydeki doğrulanmış bilgilere dayanır.</p>
