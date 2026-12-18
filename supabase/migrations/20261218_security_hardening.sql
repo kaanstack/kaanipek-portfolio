@@ -48,8 +48,6 @@ $function$;
 revoke all on function public.consume_ticket_rate_limit(text, integer, integer) from public, anon, authenticated;
 grant execute on function public.consume_ticket_rate_limit(text, integer, integer) to service_role;
 
-grant select, insert on public.tickets to service_role;
-
 create index if not exists tickets_email_created_at_idx
   on public.tickets (lower(email), created_at desc);
 
