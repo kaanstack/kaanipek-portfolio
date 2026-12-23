@@ -47,6 +47,9 @@
 })();
 
 
+(() => {
+  "use strict";
+
   // Interactive New Year surprise: accessible modal + 3-2-1 reveal.
   const trigger = document.getElementById("newYearSurpriseBtn");
   const experience = document.getElementById("newYearExperience");
@@ -130,3 +133,4 @@
       }
     });
   }
+})();
