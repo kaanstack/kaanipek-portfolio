@@ -10,7 +10,11 @@
   const copy = {
     tr: {
       welcome: "Portföy terminaline bağlandın. Başlamak için help yaz.",
-      help: "Kullanılabilir komutlar: help, about, skills, projects, journey, contact, clear",
+      help: "Komutlar: help, home, about, experience, skills, projects, journey, github, news, contact, clear",
+      home: "Ana sayfa açılıyor.",
+      experience: "Deneyim bölümü açılıyor.",
+      github: "GitHub etkinliği açılıyor.",
+      news: "Teknoloji gündemi açılıyor.",
       about: "Ben Veysel Kaan İpek. KTO Karatay Üniversitesi Bilgisayar Mühendisliği öğrencisiyim. Kurumsal yazılım, ERP süreçleri ve sistem teknolojileri üzerine çalışıyorum.",
       skills: "Çalıştığım teknolojiler: C, HTML, CSS, JavaScript, Git, GitHub, Supabase, Linux ve Cloudflare. DevOps ve CI/CD gelişmekte olduğum ilgi alanları.",
       projects: "Öne çıkan çalışma: Prizma Yapı için stok ve envanter yönetimi. Ayrıca bu iki dilli kişisel portfolyo, teknik blog ve gelişim günlüğü üzerinde çalışıyorum.",
@@ -21,7 +25,11 @@
     },
     en: {
       welcome: "Connected to the portfolio terminal. Type help to get started.",
-      help: "Available commands: help, about, skills, projects, journey, contact, clear",
+      help: "Commands: help, home, about, experience, skills, projects, journey, github, news, contact, clear",
+      home: "Opening the home view.",
+      experience: "Opening the experience section.",
+      github: "Opening GitHub activity.",
+      news: "Opening technology news.",
       about: "I'm Veysel Kaan İpek, a Computer Engineering student at KTO Karatay University. I focus on enterprise software, ERP processes, and systems technologies.",
       skills: "Technologies I work with: C, HTML, CSS, JavaScript, Git, GitHub, Supabase, Linux, and Cloudflare. DevOps and CI/CD are areas I'm actively exploring.",
       projects: "Featured work: inventory management for Prizma Yapı. I'm also building this bilingual portfolio, a technical blog, and a development journal.",
@@ -50,6 +58,17 @@
     if (command === "clear") {
       output.replaceChildren();
       addLine(messages.cleared, "terminal-muted-line");
+      return;
+    }
+
+    const navigationCommands = {
+      home: "home", about: "about", experience: "experience", skills: "experience",
+      projects: "projects", journey: "journal", journal: "journal",
+      github: "github", news: "news", contact: "contact"
+    };
+    if (navigationCommands[command] && typeof window.navigatePortfolio === "function") {
+      addLine(messages[command] || (isEnglish() ? "Opening section..." : "Bölüm açılıyor..."));
+      window.navigatePortfolio(navigationCommands[command]);
       return;
     }
 
