@@ -635,11 +635,53 @@ document.addEventListener('DOMContentLoaded', () => {
         button.textContent = currentLang === 'tr' ? 'Sorgulanıyor…' : 'Checking…';
 
         try {
-            const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-ticket`, {
-                method: 'POST',
-                headers: supabaseHeaders,
-                body: JSON.stringify({ action: 'status', p_ticket_number: lookupInput.value.trim() })
-            });
+            const normalizedReference = lookupInput.value
+                .normalize('NFKC')
+                .replace(/[\\s#-]+/g, (match) => match.includes('-') ? '-' : '')
+                .replace(/[^a-zA-Z0-9-]/g, '')
+                .toUpperCase()
+                .replace(/^#+/, '');
+            if (!/^VKI-\\d{4}-[A-F0-9]{32}$/.test(normalizedReference)) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Takip numarası biçimi geçersiz. #VKI-YYYY- ve 32 karakterlik kodun tamamını girin.'
+                    : 'Invalid reference format. Enter the full #VKI-YYYY- reference and its 32-character code.';
+                lookupError.hidden = false;
+                return;
+            }
+            const lookupController = new AbortController();
+            const lookupTimeout = setTimeout(() => lookupController.abort(), 12000);
+            let response;
+            try {
+                response = await fetch(`${SUPABASE_URL}/functions/v1/submit-ticket`, {
+                    method: 'POST',
+                    headers: supabaseHeaders,
+                    body: JSON.stringify({ action: 'status', p_ticket_number: normalizedReference }),
+                    signal: lookupController.signal
+                });
+            } finally {
+                clearTimeout(lookupTimeout);
+            }
+            if (response.status === 400) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Takip numarası biçimi geçersiz. Numaranın tamamını kontrol edin.'
+                    : 'The reference format is invalid. Please check the complete number.';
+                lookupError.hidden = false;
+                return;
+            }
+            if (response.status === 429) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Çok fazla sorgulama yapıldı. Birkaç dakika sonra tekrar deneyin.'
+                    : 'Too many lookups. Please try again in a few minutes.';
+                lookupError.hidden = false;
+                return;
+            }
+            if (response.status === 404) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Bu takip numarasıyla eşleşen bir talep bulunamadı.'
+                    : 'No request was found for this reference.';
+                lookupError.hidden = false;
+                return;
+            }
             if (!response.ok) throw new Error(`Ticket lookup HTTP ${response.status}`);
             const rows = await response.json();
             const ticket = Array.isArray(rows) ? rows[0] : null;
@@ -667,8 +709,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('Ticket lookup failed:', error);
             lookupError.textContent = currentLang === 'tr'
-                ? 'Sorgulama şu anda yapılamıyor. Lütfen tekrar deneyin.'
-                : 'Status lookup is temporarily unavailable. Please try again.';
+                ? (error.name === 'AbortError'
+                    ? 'Sorgulama zaman aşımına uğradı. Lütfen tekrar deneyin.'
+                    : 'Sorgulama servisine şu anda ulaşılamıyor. Biraz sonra tekrar deneyin.')
+                : (error.name === 'AbortError'
+                    ? 'The lookup timed out. Please try again.'
+                    : 'The lookup service is temporarily unavailable. Please try again shortly.');
             lookupError.hidden = false;
         } finally {
             button.disabled = false;
