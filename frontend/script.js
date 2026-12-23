@@ -411,6 +411,10 @@ document.addEventListener('DOMContentLoaded', () => {
         window.navigatePortfolio(window.location.hash || 'home', { updateHistory: false });
     });
 
+    if (window.location.hash && window.location.hash !== '#top') {
+        window.navigatePortfolio(window.location.hash, { updateHistory: false });
+    }
+
     // Dil Seçimi
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
