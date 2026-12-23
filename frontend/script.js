@@ -500,7 +500,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ticketError.hidden = true;
             ticketError.textContent = '';
         }
-        const originalButtonText = ticketSubmitButton?.textContent || '';
+        const ticketSubmitLabel = ticketSubmitButton?.querySelector('span');
+        const originalButtonText = ticketSubmitLabel?.textContent || ticketSubmitButton?.textContent || '';
         if (ticketSendStage) {
             ticketSendStage.hidden = false;
             ticketSendStage.setAttribute('aria-hidden', 'false');
@@ -510,7 +511,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (ticketSubmitButton) {
             ticketSubmitButton.disabled = true;
-            ticketSubmitButton.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
+            if (ticketSubmitLabel) ticketSubmitLabel.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
+            else ticketSubmitButton.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
             ticketSubmitButton.setAttribute('aria-busy', 'true');
         }
 
@@ -596,7 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
             clearTimeout(timeoutId);
             if (ticketSubmitButton) {
                 ticketSubmitButton.disabled = false;
-                ticketSubmitButton.textContent = originalButtonText;
+                if (ticketSubmitLabel) ticketSubmitLabel.textContent = originalButtonText;
+                else ticketSubmitButton.textContent = originalButtonText;
                 ticketSubmitButton.removeAttribute('aria-busy');
             }
         }
