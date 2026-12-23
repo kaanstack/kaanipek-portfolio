@@ -21,7 +21,7 @@
     const pad = value => String(value).padStart(2, "0");
     output.textContent = isEnglish()
       ? `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`
-      : `${days}g ${pad(hours)}s ${pad(minutes)}d ${pad(seconds)}sn`;
+      : `${days}g ${pad(hours)}sa ${pad(minutes)}dk ${pad(seconds)}sn`;
   };
 
   render();
