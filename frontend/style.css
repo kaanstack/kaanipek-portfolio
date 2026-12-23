@@ -3067,3 +3067,26 @@ body.portfolio-section-view #contact.footer { display: none !important; }
 @media(max-width:760px) { .dev-ide-body { grid-template-columns:minmax(0,1fr); }.dev-sidebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-left:0; border-top:1px solid rgba(148,163,184,.12); }.dev-side-link { grid-column:1/-1; }.dev-ide-mode { display:none; } }
 @media(max-width:520px) { .dashboard-heading { align-items:flex-start; flex-direction:column; }.dashboard-presence { align-self:flex-start; }.dev-ide-topbar { gap:.65rem; padding-inline:.75rem; }.dev-ide-path { text-align:right; }.dev-editor-tabs { padding-inline:.45rem; }.dev-code { padding-inline:.7rem; font-size:.67rem; }.dev-editor-status { gap:.55rem; padding-inline:.7rem; font-size:.53rem; }.dev-sidebar { grid-template-columns:minmax(0,1fr); padding:.75rem; }.dev-side-link { grid-column:auto; }.dev-ide-footer { gap:.6rem; padding-inline:.7rem; font-size:.51rem; } }
 @media(prefers-reduced-motion:reduce) { .dev-caret,.dev-terminal-cursor { animation:none !important; }.dev-side-link b { transition:none; } }
+
+
+/* One terminal lives inside the developer IDE; retain its interactive shell behavior. */
+.dev-terminal { min-height:0; padding:0; border-top:1px solid rgba(148,163,184,.13); background:#080e16; }
+.dev-terminal .dev-terminal-interactive { margin:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+.dev-terminal .terminal-titlebar { min-height:32px; padding:.45rem 1rem; border-bottom:1px solid rgba(148,163,184,.08); background:transparent; }
+.dev-terminal .terminal-window-dots { display:none; }
+.dev-terminal .terminal-window-title { margin-right:auto; text-align:left; color:#9bcbd0; font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; }
+.dev-terminal .terminal-window-status { font-size:.55rem; }
+.dev-terminal .terminal-output { min-height:70px; max-height:150px; padding:.65rem 1rem .4rem; gap:.35rem; font-size:.68rem; line-height:1.55; }
+.dev-terminal .terminal-input-row { margin:0 1rem; padding:.55rem 0; gap:.6rem; }
+.dev-terminal .terminal-prompt { font-size:.65rem; }
+.dev-terminal .terminal-input-row input { font-size:.7rem; }
+.dev-terminal .terminal-run-button { padding:.42rem .7rem; font-size:.65rem; }
+.dev-terminal .terminal-quick-commands { padding:.55rem 1rem .7rem; gap:.4rem; }
+.dev-terminal .terminal-quick-commands > span { font-size:.61rem; }
+.dev-terminal .terminal-quick-commands button { padding:.22rem .42rem; font-size:.61rem; }
+@media(max-width:600px) {
+  .dev-terminal .terminal-output { min-height:65px; padding:.6rem .75rem .35rem; }
+  .dev-terminal .terminal-input-row { margin:0 .75rem; }
+  .dev-terminal .terminal-quick-commands { padding:.5rem .75rem .65rem; }
+  .dev-terminal .terminal-prompt { font-size:.58rem; }
+}
