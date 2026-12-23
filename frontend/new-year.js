@@ -53,10 +53,11 @@
   const closeExperience = document.getElementById("closeNewYearExperience");
   const count = document.getElementById("nyExperienceCount");
   const reveal = document.getElementById("nyExperienceReveal");
+  const boot = document.getElementById("nyBootSequence");
   let countdownTimers = [];
   let previousFocus = null;
 
-  if (trigger && experience && closeExperience && count && reveal) {
+  if (trigger && experience && closeExperience && count && reveal && boot) {
     const clearCountdown = () => {
       countdownTimers.forEach(window.clearTimeout);
       countdownTimers = [];
@@ -68,6 +69,9 @@
       experience.classList.remove("is-revealed");
       count.hidden = false;
       count.textContent = "3";
+      boot.hidden = true;
+      [...boot.children].forEach(line => line.classList.remove("is-active"));
+      boot.classList.remove("is-complete");
       reveal.hidden = true;
       document.body.classList.remove("ny-experience-open");
       if (previousFocus) previousFocus.focus();
@@ -77,6 +81,9 @@
       previousFocus = document.activeElement;
       clearCountdown();
       reveal.hidden = true;
+      boot.hidden = true;
+      [...boot.children].forEach(line => line.classList.remove("is-active"));
+      boot.classList.remove("is-complete");
       count.hidden = false;
       count.textContent = "3";
       experience.classList.remove("is-revealed");
@@ -94,9 +101,19 @@
       });
       countdownTimers.push(window.setTimeout(() => {
         count.hidden = true;
+        boot.hidden = false;
+      }, 2550));
+      [0, 1, 2].forEach((index) => {
+        countdownTimers.push(window.setTimeout(() => {
+          boot.children[index]?.classList.add("is-active");
+          if (index === 2) boot.classList.add("is-complete");
+        }, 2700 + index * 520));
+      });
+      countdownTimers.push(window.setTimeout(() => {
+        boot.hidden = true;
         reveal.hidden = false;
         experience.classList.add("is-revealed");
-      }, 2550));
+      }, 4450));
     };
 
     trigger.addEventListener("click", open);
