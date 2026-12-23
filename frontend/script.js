@@ -342,13 +342,85 @@ document.addEventListener('DOMContentLoaded', () => {
         menuToggle.setAttribute('aria-expanded', String(isOpen));
         menuToggle.setAttribute('aria-label', isOpen ? 'Menüyü Kapat' : 'Menüyü Aç');
     });
+    const closeMobileNav = () => {
+        primaryNav?.classList.remove('is-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        menuToggle?.setAttribute('aria-label', 'Menüyü Aç');
+    };
+
+    const sectionAliases = {
+        about: 'about', experience: 'experience',
+        journal: 'development-log', journey: 'development-log',
+        projects: 'projects', github: 'github-activity',
+        news: 'news', contact: 'ticket', ticket: 'ticket'
+    };
+
+    window.navigatePortfolio = (target = 'home', options = {}) => {
+        const normalized = String(target || 'home').replace(/^#/, '').toLowerCase();
+        const sectionId = normalized === 'home' || normalized === 'top'
+            ? null : (sectionAliases[normalized] || normalized);
+        const section = sectionId ? document.getElementById(sectionId) : null;
+        const isHome = !sectionId;
+
+        if (!isHome && (!section || !document.querySelector('#top > section#' + CSS.escape(sectionId)))) return false;
+
+        document.body.classList.toggle('portfolio-home-view', isHome);
+        document.body.classList.toggle('portfolio-section-view', !isHome);
+        document.querySelectorAll('#top > section').forEach(item => {
+            item.classList.toggle('is-view-active', !isHome && item === section);
+        });
+
+        document.querySelectorAll('#primaryNav a').forEach(link => {
+            const linkId = (link.getAttribute('href') || '').slice(1);
+            const activeId = sectionAliases[linkId] || linkId;
+            const active = !isHome && activeId === sectionId;
+            link.classList.toggle('is-current', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+
+        closeMobileNav();
+        if (options.updateHistory !== false) {
+            const nextHash = isHome ? '#top' : '#' + sectionId;
+            if (window.location.hash !== nextHash) history.pushState({ portfolioView: isHome ? 'home' : sectionId }, '', nextHash);
+        }
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        return true;
+    };
+
     primaryNav?.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-            primaryNav.classList.remove('is-open');
-            menuToggle?.setAttribute('aria-expanded', 'false');
-            menuToggle?.setAttribute('aria-label', 'Menüyü Aç');
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            window.navigatePortfolio(link.getAttribute('href'));
         });
     });
+
+    document.querySelector('.brand[href="#top"]')?.addEventListener('click', event => {
+        event.preventDefault();
+        window.navigatePortfolio('home');
+    });
+
+    document.querySelectorAll('[data-dashboard-target]').forEach(control => {
+        control.addEventListener('click', event => {
+            event.preventDefault();
+            window.navigatePortfolio(control.getAttribute('data-dashboard-target'));
+        });
+    });
+
+    document.querySelectorAll('.hero-actions a[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            window.navigatePortfolio(link.getAttribute('href'));
+        });
+    });
+
+    window.addEventListener('popstate', () => {
+        window.navigatePortfolio(window.location.hash || 'home', { updateHistory: false });
+    });
+
+    if (window.location.hash && window.location.hash !== '#top') {
+        window.navigatePortfolio(window.location.hash, { updateHistory: false });
+    }
 
     // Dil Seçimi
     document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -410,6 +482,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const ticketText = document.getElementById('ticketSuccessText');
     const hiddenIdInput = document.getElementById('hiddenTicketId');
     const ticketError = document.getElementById('ticketError');
+    const ticketCard = ticketForm?.closest('.ticket-card');
+    const ticketSendStage = document.getElementById('ticketSendStage');
+    const ticketSendStatus = document.getElementById('ticketSendStatus');
     const ticketSubmitButton = ticketForm?.querySelector('button[type="submit"]');
     const supabaseHeaders = {
         apikey: SUPABASE_ANON_KEY,
@@ -425,10 +500,19 @@ document.addEventListener('DOMContentLoaded', () => {
             ticketError.hidden = true;
             ticketError.textContent = '';
         }
-        const originalButtonText = ticketSubmitButton?.textContent || '';
+        const ticketSubmitLabel = ticketSubmitButton?.querySelector('span');
+        const originalButtonText = ticketSubmitLabel?.textContent || ticketSubmitButton?.textContent || '';
+        if (ticketSendStage) {
+            ticketSendStage.hidden = false;
+            ticketSendStage.setAttribute('aria-hidden', 'false');
+            ticketSendStage.classList.remove('is-sent');
+            ticketCard?.classList.add('is-sending-ticket');
+            ticketSendStatus.textContent = currentLang === 'tr' ? 'Dijital mektubun yola çıkıyor…' : 'Your digital letter is on its way…';
+        }
         if (ticketSubmitButton) {
             ticketSubmitButton.disabled = true;
-            ticketSubmitButton.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
+            if (ticketSubmitLabel) ticketSubmitLabel.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
+            else ticketSubmitButton.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
             ticketSubmitButton.setAttribute('aria-busy', 'true');
         }
 
@@ -474,16 +558,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.warn('Netlify backup submission failed; ticket is safely stored in Supabase.', backupError);
             }
 
+            if (ticketSendStage) {
+                ticketSendStage.classList.add('is-sent');
+                ticketSendStatus.textContent = currentLang === 'tr' ? 'Mektup güvenle teslim edildi.' : 'Your letter was delivered securely.';
+                await new Promise(resolve => setTimeout(resolve, 850));
+            }
             ticketBadge.textContent = `#${ticketNumber}`;
             ticketText.textContent = currentLang === 'tr'
                 ? `Talebiniz başarıyla kaydedildi. Takip numaranız: #${ticketNumber}. Bu numarayı saklayın.`
                 : `Your request has been saved. Your reference number is #${ticketNumber}. Please keep it safe.`;
 
             ticketForm.hidden = true;
+            if (ticketSendStage) {
+                ticketSendStage.hidden = true;
+                ticketSendStage.setAttribute('aria-hidden', 'true');
+                ticketCard?.classList.remove('is-sending-ticket');
+            }
             successBox.hidden = false;
             successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (error) {
             console.error('Ticket submission failed:', error);
+            if (ticketSendStage) {
+                ticketSendStage.hidden = true;
+                ticketSendStage.setAttribute('aria-hidden', 'true');
+                ticketCard?.classList.remove('is-sending-ticket');
+            }
             if (hiddenIdInput) hiddenIdInput.value = '';
             if (ticketError) {
                 ticketError.textContent = currentLang === 'tr'
@@ -499,7 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
             clearTimeout(timeoutId);
             if (ticketSubmitButton) {
                 ticketSubmitButton.disabled = false;
-                ticketSubmitButton.textContent = originalButtonText;
+                if (ticketSubmitLabel) ticketSubmitLabel.textContent = originalButtonText;
+                else ticketSubmitButton.textContent = originalButtonText;
                 ticketSubmitButton.removeAttribute('aria-busy');
             }
         }
@@ -538,11 +638,53 @@ document.addEventListener('DOMContentLoaded', () => {
         button.textContent = currentLang === 'tr' ? 'Sorgulanıyor…' : 'Checking…';
 
         try {
-            const response = await fetch(`${SUPABASE_URL}/functions/v1/submit-ticket`, {
-                method: 'POST',
-                headers: supabaseHeaders,
-                body: JSON.stringify({ action: 'status', p_ticket_number: lookupInput.value.trim() })
-            });
+            const normalizedReference = lookupInput.value
+                .normalize('NFKC')
+                .replace(/[\s#]/g, '')
+                .replace(/[^a-zA-Z0-9-]/g, '')
+                .toUpperCase()
+                .replace(/^#+/, '');
+            if (!/^VKI-\d{4}-[A-F0-9]{32}$/.test(normalizedReference)) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Takip numarası biçimi geçersiz. #VKI-YYYY- ve 32 karakterlik kodun tamamını girin.'
+                    : 'Invalid reference format. Enter the full #VKI-YYYY- reference and its 32-character code.';
+                lookupError.hidden = false;
+                return;
+            }
+            const lookupController = new AbortController();
+            const lookupTimeout = setTimeout(() => lookupController.abort(), 12000);
+            let response;
+            try {
+                response = await fetch(`${SUPABASE_URL}/functions/v1/submit-ticket`, {
+                    method: 'POST',
+                    headers: supabaseHeaders,
+                    body: JSON.stringify({ action: 'status', p_ticket_number: normalizedReference }),
+                    signal: lookupController.signal
+                });
+            } finally {
+                clearTimeout(lookupTimeout);
+            }
+            if (response.status === 400) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Takip numarası biçimi geçersiz. Numaranın tamamını kontrol edin.'
+                    : 'The reference format is invalid. Please check the complete number.';
+                lookupError.hidden = false;
+                return;
+            }
+            if (response.status === 429) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Çok fazla sorgulama yapıldı. Birkaç dakika sonra tekrar deneyin.'
+                    : 'Too many lookups. Please try again in a few minutes.';
+                lookupError.hidden = false;
+                return;
+            }
+            if (response.status === 404) {
+                lookupError.textContent = currentLang === 'tr'
+                    ? 'Bu takip numarasıyla eşleşen bir talep bulunamadı.'
+                    : 'No request was found for this reference.';
+                lookupError.hidden = false;
+                return;
+            }
             if (!response.ok) throw new Error(`Ticket lookup HTTP ${response.status}`);
             const rows = await response.json();
             const ticket = Array.isArray(rows) ? rows[0] : null;
@@ -570,8 +712,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('Ticket lookup failed:', error);
             lookupError.textContent = currentLang === 'tr'
-                ? 'Sorgulama şu anda yapılamıyor. Lütfen tekrar deneyin.'
-                : 'Status lookup is temporarily unavailable. Please try again.';
+                ? (error.name === 'AbortError'
+                    ? 'Sorgulama zaman aşımına uğradı. Lütfen tekrar deneyin.'
+                    : 'Sorgulama servisine şu anda ulaşılamıyor. Biraz sonra tekrar deneyin.')
+                : (error.name === 'AbortError'
+                    ? 'The lookup timed out. Please try again.'
+                    : 'The lookup service is temporarily unavailable. Please try again shortly.');
             lookupError.hidden = false;
         } finally {
             button.disabled = false;
