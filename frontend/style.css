@@ -3098,7 +3098,7 @@ body.portfolio-section-view #contact.footer { display: none !important; }
 .scene-caption i { width:6px; height:6px; border-radius:50%; background:#34d399; box-shadow:0 0 10px #34d399; }
 .dashboard-footer-line { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:.85rem; padding-top:.85rem; border-top:1px solid var(--border-color); }
 .dashboard-footer-line > span { display:flex; align-items:center; gap:.55rem; color:var(--text-secondary); font-size:.75rem; }
-.dashboard-footer-line button { border:0; background:none; color:var(--accent-cyan); font:600 .78rem inherit; cursor:pointer; }
+.dashboard-footer-line button { border:0; background:none; color:var(--accent-cyan); font-family:inherit; font-size:.78rem; font-weight:600; cursor:pointer; }
 .dashboard-footer-line button:hover { text-decoration:underline; }
 @keyframes scene-monitor-float { 0%,100% { transform:translateX(-50%) translateY(0) rotateY(-7deg) rotateX(2deg); } 50% { transform:translateX(-50%) translateY(-5px) rotateY(-4deg) rotateX(1deg); } }
 @keyframes scene-person-shift { 0%,100% { transform:translateX(0) rotateY(0); } 50% { transform:translateX(3px) rotateY(-2deg); } }
