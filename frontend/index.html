@@ -161,7 +161,7 @@
                     <span class="ny-showcase-kicker" data-tr="YENİ YIL • YENİ HEDEFLER • SINIRSIZ OLASILIKLAR" data-en="NEW YEAR • NEW GOALS • INFINITE POSSIBILITIES">YENİ YIL • YENİ HEDEFLER • SINIRSIZ OLASILIKLAR</span>
                     <h2 data-tr="Gelecek, inşa etmeye devam edenlerin." data-en="The future belongs to those who keep building.">Gelecek, inşa etmeye devam edenlerin.</h2>
                     <p data-tr="Yeni fikirler, yeni projeler ve öğrenmeye devam. 2027'de de üretmeye devam." data-en="New ideas, new projects, and another year of learning. Let's keep building in 2027.">Yeni fikirler, yeni projeler ve öğrenmeye devam. 2027'de de üretmeye devam.</p>
-                    <a class="ny-showcase-cta" href="#experience"><span data-tr="Yolculuğa devam et" data-en="Continue the journey">Yolculuğa devam et</span><span class="ny-cta-arrow" aria-hidden="true">↗</span></a>
+                    <button type="button" class="ny-showcase-cta" id="newYearSurpriseBtn"><span data-tr="Sürprizi başlat" data-en="Start the surprise">Sürprizi başlat</span><span class="ny-cta-arrow" aria-hidden="true">✦</span></button>
                 </div>
                 <div class="ny-showcase-countdown">
                     <span data-tr="YENİ YILA KALAN SÜRE" data-en="COUNTDOWN TO 2027">YENİ YILA KALAN SÜRE</span>
@@ -428,6 +428,26 @@
             </div>
         </footer>
     </main>
+
+    
+    <!-- 2027 INTERACTIVE NEW YEAR EXPERIENCE -->
+    <div id="newYearExperience" class="ny-experience" aria-hidden="true">
+        <div class="ny-experience-card" role="dialog" aria-modal="true" aria-labelledby="nyExperienceTitle">
+            <button type="button" class="ny-experience-close" id="closeNewYearExperience" aria-label="Close">×</button>
+            <div class="ny-experience-orbit ny-experience-orbit-a"></div>
+            <div class="ny-experience-orbit ny-experience-orbit-b"></div>
+            <div class="ny-experience-content">
+                <span class="ny-experience-eyebrow" data-tr="YENİ BİR BAŞLANGIÇ" data-en="A FRESH BEGINNING">YENİ BİR BAŞLANGIÇ</span>
+                <div class="ny-experience-count" id="nyExperienceCount" aria-live="assertive">3</div>
+                <div class="ny-experience-reveal" id="nyExperienceReveal" hidden>
+                    <h2 id="nyExperienceTitle">NEW YEAR. NEW POSSIBILITIES.</h2>
+                    <p data-tr="Her şey bir fikirle başlar. Gerisi üretmekle gelir." data-en="Everything starts with an idea. The rest comes from building.">Her şey bir fikirle başlar. Gerisi üretmekle gelir.</p>
+                    <span class="ny-experience-year">2027</span>
+                </div>
+            </div>
+            <div class="ny-experience-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+    </div>
 
     <!-- HABER DETAY PENCERESİ (MODAL) -->
     <div id="newsModal" class="modal-backdrop" aria-hidden="true">
