@@ -2706,3 +2706,46 @@ body.light-theme .new-year-showcase { background: radial-gradient(ellipse at 50%
 @media (prefers-reduced-motion: reduce) {
     .ny-live-indicator i, .ny-orbit, .ny-core-glow, .ny-year-mark strong, .ny-data-rail i, .ny-particle { animation: none !important; }
 }
+
+
+/* 2027 showcase refinement: tighter stage and a single purposeful CTA */
+@media (min-width: 701px) {
+    .ny-stage { height: clamp(330px, 39vw, 500px); }
+    .new-year-showcase { padding-top: 2rem; padding-bottom: 2.8rem; }
+}
+@media (max-width: 700px) {
+    .ny-stage { height: clamp(300px, 88vw, 390px); }
+    .new-year-showcase { padding-top: 1.45rem; padding-bottom: 2.1rem; }
+}
+.ny-showcase-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    margin-top: 1.15rem;
+    padding: .78rem 1.1rem;
+    color: #e7fbfa;
+    background: linear-gradient(110deg, rgba(56,189,248,.16), rgba(105,215,176,.11));
+    border: 1px solid rgba(105,215,176,.48);
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 750;
+    letter-spacing: .01em;
+    text-decoration: none;
+    box-shadow: 0 0 22px rgba(56,189,248,.08), inset 0 0 16px rgba(105,215,176,.035);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.ny-showcase-cta:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139,228,224,.9);
+    background: linear-gradient(110deg, rgba(56,189,248,.24), rgba(105,215,176,.17));
+    box-shadow: 0 7px 28px rgba(56,189,248,.16), inset 0 0 18px rgba(105,215,176,.06);
+}
+.ny-showcase-cta:focus-visible {
+    outline: 2px solid #8be4e0;
+    outline-offset: 4px;
+}
+.ny-cta-arrow { font-size: 1rem; transition: transform .22s ease; }
+.ny-showcase-cta:hover .ny-cta-arrow { transform: translate(2px,-2px); }
+@media (prefers-reduced-motion: reduce) {
+    .ny-showcase-cta, .ny-cta-arrow { transition: none !important; }
+}
