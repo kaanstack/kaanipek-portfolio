@@ -1,34 +1,40 @@
 # KaaniPek — Personal Portfolio
 
-A personal portfolio and technical publishing site for **Veysel Kaan İpek**, a Computer Engineering student at KTO Karatay University.
+A bilingual (Turkish/English) personal portfolio and technical publishing site for **Veysel Kaan İpek**, a Computer Engineering student at KTO Karatay University.
 
-The project brings together a personal profile, selected projects, technical reading feed, blog, and a small support-ticket workflow. It is built as a lightweight static frontend with Supabase-backed features.
+**Live website:** https://kaanipek.net.tr  
+**Repository:** https://github.com/kaanstack/kaanipek-portfolio
 
-**Website:** [kaanipek.net.tr](https://kaanipek.net.tr)
+The project is a lightweight, framework-free static frontend with selected Supabase-backed services. It brings together a personal profile, projects, a technical reading feed, blog, development journal, AI portfolio assistant, and support-ticket workflow.
 
 ## Features
 
-- **Responsive portfolio:** profile, technical focus areas, experience, skills, and selected projects.
-- **Technical blog:** searchable and category-filtered posts, featured article presentation, article details, and an authenticated authoring workflow.
-- **Tech Radar:** technology stories sourced from Hacker News, category filtering, incremental loading, and individual story pages. Story metadata and discussion links lead back to their original sources.
-- **Support tickets:** public ticket submission and status lookup through a Supabase Edge Function, with server-side validation and IP/email rate limiting.
+- **Bilingual portfolio:** responsive profile, technical interests, skills, experience, and selected projects.
+- **Developer workspace:** a visual IDE-style workspace with an interactive portfolio terminal. The editor/workspace illustration is presentational; the terminal accepts a limited set of portfolio-navigation and information commands, not operating-system commands.
+- **Seasonal 2027 showcase:** animated New Year section and interactive reveal experience, designed to hide automatically after 7 January 2027 (Türkiye time).
+- **Technical blog:** searchable and category-filtered posts, article details, and an authenticated authoring workflow.
+- **Development journal:** a public record of learning notes and technical progress.
+- **Tech Radar:** technology stories sourced from Hacker News, category filtering, incremental loading, and individual story pages. Story metadata and discussion links lead to their original sources.
+- **Portfolio assistant:** bilingual AI assistant served through a Supabase Edge Function. Provider credentials are read server-side from Supabase Function secrets.
+- **Support tickets:** public ticket submission and status lookup through a Supabase Edge Function, with server-side validation and rate limiting. The interface includes animated delivery feedback.
 - **Admin dashboard:** authenticated ticket management, search and status filters, pagination, ticket archive/restore, and a site-version log.
-- **UI details:** responsive layouts, light/dark theme support, Turkish/English portfolio copy, and accessibility-minded interaction states.
+- **UI and accessibility:** responsive layouts, light/dark theme support, Turkish/English copy, reduced-motion handling, and accessible interaction states.
 
 ## Technology
 
 | Area | Technology |
 | --- | --- |
 | Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Backend services | Supabase |
+| Backend services | Supabase Edge Functions |
 | Database | PostgreSQL (through Supabase) |
 | Authentication | Supabase Auth |
 | File storage | Supabase Storage (blog cover images) |
 | Hosting / deployment | Netlify |
+| AI assistant | Gemini API or Cloudflare Workers AI, selected by server-side configuration |
 | External data | Hacker News API |
 | Translation helper | MyMemory API (best-effort story-title translation) |
 
-The portfolio is intentionally framework-free. The repository's frontend does **not** use a Node.js build step.
+The portfolio is intentionally framework-free. The static frontend does **not** require a Node.js build step.
 
 > ASP-based enterprise software is also part of the author's learning and practical experience, but it is separate from the technology stack used to build this portfolio.
 
@@ -37,77 +43,112 @@ The portfolio is intentionally framework-free. The repository's frontend does **
 ```text
 .
 ├── frontend/
-│   ├── index.html          # Main portfolio page
-│   ├── style.css           # Shared site styles
-│   ├── script.js           # Portfolio interactions, Tech Radar, ticket form
-│   ├── blog.html           # Public blog and authoring interface
-│   ├── supabase-blog.js    # Supabase blog data and admin workflow
-│   ├── admin.html          # Private administration interface
-│   ├── admin.css           # Admin dashboard styles
-│   ├── admin.js            # Ticket and version management
-│   ├── news.html           # Individual Tech Radar story page
-│   ├── news-detail.js      # Story detail rendering
-│   └── _redirects          # Netlify route redirects
+│   ├── index.html
+│   ├── style.css
+│   ├── script.js
+│   ├── assistant.js
+│   ├── new-year.js
+│   ├── terminal.js
+│   ├── supabase-client.js
+│   ├── supabase-blog.js
+│   ├── development-journal.js
+│   ├── admin.html
+│   ├── admin.css
+│   ├── admin.js
+│   ├── editor.html
+│   ├── editor-access.js
+│   ├── invite-accept.html
+│   ├── invite-accept.js
+│   ├── news.html
+│   ├── news-detail.js
+│   ├── github-integration.js
+│   ├── _headers
+│   └── _redirects
+├── docs/
+│   └── portfolio-assistant-operations.md
 └── supabase/
-    ├── ticket-system.sql   # Initial ticket tables and access policies
     ├── functions/
-    │   └── submit-ticket/  # Validated, rate-limited public ticket endpoint
-    └── migrations/         # Applied production security and RLS migrations
+    │   ├── manage-blog-editors/
+    │   ├── portfolio-assistant/
+    │   └── submit-ticket/
+    ├── migrations/
+    └── *.sql
 ```
+
+## Supabase configuration and secrets
+
+The browser uses a Supabase **publishable** key in `frontend/supabase-client.js`. A publishable key is intended for client-side use; it is not an administrative credential. Database access must still be protected by Row Level Security (RLS), least-privilege grants, and correctly configured policies.
+
+**Never commit** a Supabase service-role key, database password, Gemini API key, Cloudflare API token, or other private credential. Keep these values in Supabase Edge Function secrets / environment variables, not in browser JavaScript, SQL files, documentation, or Git history.
+
+The AI assistant Edge Function reads its provider configuration server-side. Depending on the selected provider, configure the relevant secrets in Supabase:
+
+- Common Supabase function settings: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (provided by the Supabase runtime where applicable).
+- Gemini provider: `GEMINI_API_KEY`.
+- Cloudflare provider: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and optionally `CLOUDFLARE_AI_MODEL`.
+- Provider selection: `AI_PROVIDER` (`gemini` or `cloudflare`).
+
+Do not paste secret values into README files or source control. If a private credential has ever been committed, deleting it from the latest file is not sufficient: rotate/revoke it at the provider and review Git history.
 
 ## Supabase setup
 
-The frontend expects a Supabase project with the required database objects, authentication, and Storage configuration.
+For a fresh environment:
 
 1. Create a Supabase project.
-2. Apply the base schema and blog setup SQL files in `supabase/`.
-3. Apply the versioned SQL files in `supabase/migrations/` in chronological order.
-4. Deploy `supabase/functions/submit-ticket/index.ts` as the `submit-ticket` Edge Function.
-5. Configure the `blog-covers` Storage bucket with the documented public-read, editor-upload, 5 MB, and image MIME restrictions.
-6. Create/enable the administrator account in Supabase Auth and ensure its user ID matches the owner ID used by the access policies.
-7. Keep the service-role key only in Supabase Edge Function secrets; never expose it in browser code.
+2. Review and apply the base SQL setup files in `supabase/` as appropriate for the target environment.
+3. Apply the versioned SQL migrations in `supabase/migrations/` in chronological order, after checking which migrations have already been applied.
+4. Deploy the Edge Functions under `supabase/functions/` and configure their required secrets.
+5. Configure the `blog-covers` Storage bucket with the intended public-read and editor-upload policies, plus the file size and MIME restrictions.
+6. Configure Supabase Auth and the administrator/editor roles required by the database policies.
 
-The browser uses a **publishable/anonymous** Supabase key. This key is designed for client-side use and is not a secret; access must be protected by RLS and least-privilege policies. **Never put a Supabase service-role key, database password, or other private credential in frontend files or commit them to this repository.**
-
-The SQL migrations are database setup instructions; running them is separate from deploying the static website.
+Do not blindly rerun production migrations or setup scripts against an existing database. SQL files describe database changes; they are separate from deploying the static website.
 
 ## Local development
 
-Because this is a static HTML/CSS/JavaScript project, you can serve the `frontend/` directory with any local static web server. For example, with Python installed:
+Serve the `frontend/` directory with any local static web server. For example, with Python installed:
 
 ```bash
 cd frontend
 python -m http.server 8000
 ```
 
-Then open [http://localhost:8000](http://localhost:8000).
+Then open http://localhost:8000.
 
-Supabase-backed functionality requires a correctly configured Supabase project. Some external APIs may also require an internet connection.
+Supabase-backed functionality requires a correctly configured Supabase project and deployed Edge Functions. AI assistant functionality also requires the selected provider's server-side secrets.
 
 ## Deployment
 
-The site is hosted with Netlify. The deployed site should serve the contents of `frontend/` as the static site directory and apply the redirects in `frontend/_redirects`.
+The site is hosted on Netlify. Configure the publish directory as `frontend/`; the static site does not need a build command. Netlify should process the redirects in `frontend/_redirects` and response headers in `frontend/_headers`.
 
-Development work is carried out on the `redesign/dark-portfolio` branch and reviewed through a Netlify Deploy Preview. Changes should only be merged into the production branch after review and explicit approval.
+The default production branch is `main`. Work should be reviewed in a Deploy Preview before merging to `main`. A successful production deployment publishes the version associated with the production branch; verify the deployment status in Netlify after merging.
+
+## Security notes
+
+- Keep private credentials in provider-side secret storage, never in the public frontend.
+- Treat the Supabase publishable key as public and rely on RLS and least-privilege policies for authorization.
+- Keep service-role access inside trusted Edge Functions.
+- Preserve the origin checks, input validation, and rate limits on public Edge Functions.
+- Keep production database migrations synchronized with the repository.
+- Do not commit `.env`, `.env.*`, local environment files, or private configuration. The repository `.gitignore` excludes these local files.
+- Review Git history and rotate credentials if a secret was ever committed; removing a secret from the current file does not invalidate the exposed credential.
 
 ## Current scope and notes
 
 - Tech Radar presents story information and links to the original publisher/Hacker News discussion; it does not reproduce full third-party articles.
 - Automatic translation is best-effort and may fall back to the original headline.
 - Public ticket lookup is intentionally limited to ticket status metadata; personal contact details and message contents remain private.
-- Public ticket creation and lookup are served by `submit-ticket`, not direct anonymous table access or the legacy public RPCs. The endpoint validates input and applies hashed IP/email rate limits.
+- Public ticket creation and lookup are handled by the `submit-ticket` Edge Function, not direct anonymous table access.
 - Blog role-check SECURITY DEFINER helpers live in the non-exposed `private` schema; public wrappers run as SECURITY INVOKER.
-- Production database changes are tracked in `supabase/migrations/`. Keep this directory synchronized whenever a production migration is applied.
-- Keep credentials, personal data, and production-only configuration out of commits.
+- The developer workspace's editor is a visual preview, while its portfolio terminal is a constrained website interaction—not a shell on the hosting server.
 
 ## Author
 
 **Veysel Kaan İpek**  
 Computer Engineering Student · KTO Karatay University
 
-- Website: [kaanipek.net.tr](https://kaanipek.net.tr)
-- GitHub: [kaanstack](https://github.com/kaanstack)
-- LinkedIn: [Profile](https://www.linkedin.com/)
+- Website: https://kaanipek.net.tr
+- GitHub: https://github.com/kaanstack
+- LinkedIn: https://www.linkedin.com/
 
 ---
 
