@@ -2868,3 +2868,5 @@ body.light-theme .new-year-showcase { background: radial-gradient(ellipse at 50%
     .ny-experience,.ny-experience-card { transition:none; }
     .ny-experience-count,.ny-experience-reveal,.ny-experience.is-revealed .ny-experience-particles i { animation:none !important; }
 }
+
+body.ny-experience-open { overflow: hidden; }
