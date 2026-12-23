@@ -3144,3 +3144,40 @@ body.portfolio-section-view #contact.footer { display: none !important; }
   .dev-terminal .terminal-quick-commands { padding:.5rem .75rem .65rem; }
   .dev-terminal .terminal-prompt { font-size:.58rem; }
 }
+
+
+/* DIGITAL LETTER DELIVERY — ticket submission feedback */
+.ticket-card { position:relative; }
+.ticket-send-stage[hidden] { display:none !important; }
+.ticket-send-stage { position:absolute; z-index:8; inset:0; display:grid; place-items:center; overflow:hidden; border-radius:inherit; background:rgba(7,12,20,.94); backdrop-filter:blur(14px); }
+.ticket-send-stage::before,.ticket-send-stage::after { content:""; position:absolute; width:min(68vw,520px); aspect-ratio:1; border:1px solid rgba(87,211,207,.13); border-radius:50%; animation:ticket-signal 3.2s ease-out infinite; }
+.ticket-send-stage::after { animation-delay:1.1s; }
+.ticket-send-scene { position:relative; z-index:1; display:grid; justify-items:center; gap:1rem; padding:2rem 1rem; text-align:center; }
+.ticket-envelope { position:relative; width:112px; height:76px; border:1px solid rgba(115,224,216,.75); border-radius:9px; background:linear-gradient(145deg,#173746,#0c1b2b); box-shadow:0 0 35px rgba(56,189,248,.2),inset 0 0 22px rgba(56,189,248,.08); transform:translateY(12px); animation:ticket-envelope-float 2.2s ease-in-out infinite; }
+.ticket-envelope::before { content:""; position:absolute; inset:0; background:linear-gradient(145deg,transparent 49%,rgba(111,222,215,.45) 50%,transparent 51%),linear-gradient(35deg,transparent 49%,rgba(111,222,215,.3) 50%,transparent 51%); border-radius:inherit; }
+.ticket-envelope span { position:absolute; z-index:2; left:0; right:0; top:-1px; height:42px; transform-origin:top; background:linear-gradient(145deg,#24566a,#153447); clip-path:polygon(0 0,100% 0,50% 100%); border-radius:8px 8px 0 0; animation:ticket-flap 2.2s ease-in-out infinite; }
+.ticket-envelope i { position:absolute; z-index:3; left:50%; top:50%; width:13px; height:13px; border:1px solid #8ce8db; border-radius:50%; background:#173b4a; transform:translate(-50%,-15%); box-shadow:0 0 13px rgba(115,224,216,.8); }
+.ticket-send-scene p { margin:0; color:#e1f4f2; font-size:1rem; font-weight:650; }
+.ticket-send-scene small { color:#77bdbd; font:700 .58rem ui-monospace,monospace; letter-spacing:.2em; }
+.ticket-send-stage.is-sent .ticket-envelope { animation:ticket-send-away .75s cubic-bezier(.2,.75,.25,1) forwards; }
+.ticket-send-stage.is-sent .ticket-send-scene p { color:#9ce8c6; }
+.ticket-card.is-sending-ticket { min-height:360px; }
+@keyframes ticket-envelope-float { 50% { transform:translateY(-3px); } }
+@keyframes ticket-flap { 0%,100% { transform:rotateX(0); } 45%,65% { transform:rotateX(0); } 55% { transform:rotateX(165deg); } }
+@keyframes ticket-send-away { to { opacity:0; transform:translate(115px,-125px) scale(.28) rotate(14deg); filter:blur(4px); } }
+@keyframes ticket-signal { 0% { opacity:0; transform:scale(.55); } 25% { opacity:1; } 100% { opacity:0; transform:scale(1.35); } }
+@media(prefers-reduced-motion:reduce) { .ticket-send-stage::before,.ticket-send-stage::after,.ticket-envelope,.ticket-envelope span { animation:none !important; }.ticket-send-stage.is-sent .ticket-envelope { opacity:0; } }
+
+
+/* 2027 boot sequence and particle convergence */
+.ny-boot-sequence { display:grid; gap:.7rem; width:min(100%,360px); margin:2rem auto; color:#a9c9d1; font:600 .72rem ui-monospace,SFMono-Regular,Consolas,monospace; text-align:left; }
+.ny-boot-sequence[hidden] { display:none !important; }
+.ny-boot-sequence span { opacity:.22; transform:translateX(-8px); transition:opacity .35s ease,transform .35s ease; }
+.ny-boot-sequence span::before { content:"[ WAIT ] "; color:#718a99; }
+.ny-boot-sequence span.is-active { opacity:1; transform:translateX(0); }
+.ny-boot-sequence span.is-active::before { content:"[  OK  ] "; color:#75d9b0; }
+.ny-boot-sequence.is-complete span { color:#c9f4e3; }
+.ny-experience-visual::before { content:""; position:absolute; z-index:1; width:8px; height:8px; border-radius:50%; background:#d8fbff; box-shadow:0 0 16px 5px rgba(56,189,248,.9),0 0 55px 18px rgba(56,189,248,.3); opacity:0; }
+.ny-experience.is-revealed .ny-experience-visual::before { animation:ny-particle-core 1.35s .08s ease-out both; }
+@keyframes ny-particle-core { 0% { opacity:0; transform:scale(0) translateY(42px); } 28% { opacity:1; transform:scale(2.2) translateY(0); } 72% { opacity:.9; transform:scale(1.3); } 100% { opacity:0; transform:scale(18); } }
+@media(prefers-reduced-motion:reduce) { .ny-boot-sequence span { transition:none; }.ny-experience.is-revealed .ny-experience-visual::before { animation:none; opacity:.25; } }
