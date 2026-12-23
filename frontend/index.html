@@ -170,46 +170,7 @@
             </div>
         </section>
 
-        <!-- INTERACTIVE PORTFOLIO TERMINAL -->
-        <section id="interactive-terminal" class="content-section terminal-section" aria-labelledby="terminalHeading">
-            <div class="section-header terminal-section-header">
-                <div>
-                    <span class="terminal-eyebrow">INTERACTIVE / PORTFOLIO SHELL</span>
-                    <h2 id="terminalHeading" data-tr="Terminale hoş geldin." data-en="Welcome to the terminal.">Terminale hoş geldin.</h2>
-                    <p data-tr="Komutları kullanarak portföyümü keşfet. Bu, gerçek sistem komutları çalıştırmayan güvenli bir portföy demosudur."
-                       data-en="Explore my portfolio with a few commands. This is a safe portfolio demo and does not execute real system commands.">
-                       Komutları kullanarak portföyümü keşfet. Bu, gerçek sistem komutları çalıştırmayan güvenli bir portföy demosudur.
-                    </p>
-                </div>
-            </div>
-            <div class="portfolio-terminal" aria-label="Interactive portfolio terminal">
-                <div class="terminal-titlebar">
-                    <div class="terminal-window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                    <span class="terminal-window-title">kaan@portfolio: ~</span>
-                    <span class="terminal-window-status"><i></i> ONLINE</span>
-                </div>
-                <div id="portfolioTerminalOutput" class="terminal-output" role="log" aria-live="polite" aria-relevant="additions">
-                    <p class="terminal-welcome" data-tr="Portföy terminaline bağlandın. Başlamak için help yaz." data-en="Connected to the portfolio terminal. Type help to get started.">Portföy terminaline bağlandın. Başlamak için <code>help</code> yaz.</p>
-                </div>
-                <form id="portfolioTerminalForm" class="terminal-input-row" autocomplete="off">
-                    <label class="terminal-prompt" for="portfolioTerminalInput">kaan@portfolio:~$</label>
-                    <input id="portfolioTerminalInput" name="command" type="text" maxlength="80" spellcheck="false" autocapitalize="off" autocomplete="off"
-                           placeholder="Bir komut yaz..." aria-label="Terminal komutu">
-                    <button type="submit" class="terminal-run-button" data-tr="Çalıştır" data-en="Run">Çalıştır</button>
-                </form>
-                <div class="terminal-quick-commands" aria-label="Quick commands">
-                    <span data-tr="Hızlı komutlar:" data-en="Quick commands:">Hızlı komutlar:</span>
-                    <button type="button" data-terminal-command="help">help</button>
-                    <button type="button" data-terminal-command="home">home</button>
-                    <button type="button" data-terminal-command="experience">experience</button>
-                    <button type="button" data-terminal-command="projects">projects</button>
-                    <button type="button" data-terminal-command="journey">journey</button>
-                    <button type="button" data-terminal-command="github">github</button>
-                    <button type="button" data-terminal-command="news">news</button>
-                    <button type="button" data-terminal-command="contact">contact</button>
-                </div>
-            </div>
-        </section>
+        
 
         <!-- DEVELOPER WORKSPACE -->
         <section id="developer-dashboard" class="content-section developer-dashboard" aria-labelledby="dashboardHeading">
@@ -248,14 +209,33 @@
                             <div><i>11</i><code><b>export default</b> developer;<span class="dev-caret"></span></code></div>
                         </div>
                         <div class="dev-editor-status"><span>JavaScript</span><span>UTF-8</span><span>Spaces: 2</span><span>Ln 11, Col 26</span></div>
-                        <div class="dev-terminal">
-                            <div class="dev-terminal-bar"><span data-tr="TERMİNAL" data-en="TERMINAL">TERMİNAL</span><span>zsh</span><span class="dev-terminal-expand">⌃</span></div>
-                            <div class="dev-terminal-line"><i>➜</i><b> whoami</b></div>
-                            <p>computer engineering student</p>
-                            <div class="dev-terminal-line"><i>➜</i><b> cat focus.txt</b></div>
-                            <p>ERP · Linux · DevOps · Infrastructure</p>
-                            <div class="dev-terminal-line"><i>➜</i><span class="dev-terminal-cursor"></span></div>
-                        </div>
+                        <div class="dev-terminal"><div class="portfolio-terminal dev-terminal-interactive" aria-label="Interactive portfolio terminal" aria-label="Interactive portfolio terminal">
+                <div class="terminal-titlebar">
+                    <div class="terminal-window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <span class="terminal-window-title">kaan@portfolio: ~</span>
+                    <span class="terminal-window-status"><i></i> ONLINE</span>
+                </div>
+                <div id="portfolioTerminalOutput" class="terminal-output" role="log" aria-live="polite" aria-relevant="additions">
+                    <p class="terminal-welcome" data-tr="Portföy terminaline bağlandın. Başlamak için help yaz." data-en="Connected to the portfolio terminal. Type help to get started.">Portföy terminaline bağlandın. Başlamak için <code>help</code> yaz.</p>
+                </div>
+                <form id="portfolioTerminalForm" class="terminal-input-row" autocomplete="off">
+                    <label class="terminal-prompt" for="portfolioTerminalInput">kaan@portfolio:~$</label>
+                    <input id="portfolioTerminalInput" name="command" type="text" maxlength="80" spellcheck="false" autocapitalize="off" autocomplete="off"
+                           placeholder="Bir komut yaz..." aria-label="Terminal komutu">
+                    <button type="submit" class="terminal-run-button" data-tr="Çalıştır" data-en="Run">Çalıştır</button>
+                </form>
+                <div class="terminal-quick-commands" aria-label="Quick commands">
+                    <span data-tr="Hızlı komutlar:" data-en="Quick commands:">Hızlı komutlar:</span>
+                    <button type="button" data-terminal-command="help">help</button>
+                    <button type="button" data-terminal-command="home">home</button>
+                    <button type="button" data-terminal-command="experience">experience</button>
+                    <button type="button" data-terminal-command="projects">projects</button>
+                    <button type="button" data-terminal-command="journey">journey</button>
+                    <button type="button" data-terminal-command="github">github</button>
+                    <button type="button" data-terminal-command="news">news</button>
+                    <button type="button" data-terminal-command="contact">contact</button>
+                </div>
+            </div></div>
                     </div>
                     <aside class="dev-sidebar">
                         <section class="dev-side-card">
