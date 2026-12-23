@@ -28,3 +28,71 @@
   window.setInterval(render, 1000);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
+
+
+  // Interactive New Year surprise: accessible modal + 3-2-1 reveal.
+  const trigger = document.getElementById("newYearSurpriseBtn");
+  const experience = document.getElementById("newYearExperience");
+  const closeExperience = document.getElementById("closeNewYearExperience");
+  const count = document.getElementById("nyExperienceCount");
+  const reveal = document.getElementById("nyExperienceReveal");
+  let countdownTimers = [];
+  let previousFocus = null;
+
+  if (trigger && experience && closeExperience && count && reveal) {
+    const clearCountdown = () => {
+      countdownTimers.forEach(window.clearTimeout);
+      countdownTimers = [];
+    };
+
+    const close = () => {
+      clearCountdown();
+      experience.setAttribute("aria-hidden", "true");
+      experience.classList.remove("is-revealed");
+      count.hidden = false;
+      count.textContent = "3";
+      reveal.hidden = true;
+      document.body.classList.remove("ny-experience-open");
+      if (previousFocus) previousFocus.focus();
+    };
+
+    const open = () => {
+      previousFocus = document.activeElement;
+      clearCountdown();
+      reveal.hidden = true;
+      count.hidden = false;
+      count.textContent = "3";
+      experience.classList.remove("is-revealed");
+      experience.setAttribute("aria-hidden", "false");
+      document.body.classList.add("ny-experience-open");
+      closeExperience.focus();
+
+      [2, 1].forEach((number, index) => {
+        countdownTimers.push(window.setTimeout(() => {
+          count.textContent = String(number);
+          count.style.animation = "none";
+          void count.offsetWidth;
+          count.style.animation = "";
+        }, (index + 1) * 850));
+      });
+      countdownTimers.push(window.setTimeout(() => {
+        count.hidden = true;
+        reveal.hidden = false;
+        experience.classList.add("is-revealed");
+      }, 2550));
+    };
+
+    trigger.addEventListener("click", open);
+    closeExperience.addEventListener("click", close);
+    experience.addEventListener("click", event => {
+      if (event.target === experience) close();
+    });
+    document.addEventListener("keydown", event => {
+      if (experience.getAttribute("aria-hidden") !== "false") return;
+      if (event.key === "Escape") close();
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeExperience.focus();
+      }
+    });
+  }
