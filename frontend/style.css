@@ -2505,3 +2505,41 @@ body.light-theme .new-year-copy strong { color: var(--text-primary); }
 @media (prefers-reduced-motion: reduce) {
     .new-year-banner::after { display: none; }
 }
+
+
+/* TECH MOTION — animated circuit / data-flow motif for New Year 2027 */
+.new-year-banner { isolation: isolate; }
+.new-year-circuit {
+    position: absolute;
+    z-index: -1;
+    width: min(37%, 320px);
+    height: auto;
+    right: 18%;
+    top: 50%;
+    transform: translateY(-42%);
+    opacity: .68;
+    overflow: visible;
+    pointer-events: none;
+}
+.ny-circuit-lines { opacity: .5; }
+.ny-data-flow {
+    stroke-dasharray: 8 15;
+    stroke-dashoffset: 0;
+    opacity: .95;
+    animation: ny-data-travel 5s linear infinite;
+}
+.ny-node { transform-box: fill-box; transform-origin: center; animation: ny-node-pulse 2.8s ease-in-out infinite; }
+.ny-node.delay-1 { animation-delay: .7s; }
+.ny-node.delay-2 { animation-delay: 1.4s; }
+.ny-orbit { transform-origin: 160px 59px; animation: ny-orbit-spin 18s linear infinite; }
+@keyframes ny-data-travel { to { stroke-dashoffset: -92; } }
+@keyframes ny-node-pulse { 0%, 100% { opacity: .45; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.45); } }
+@keyframes ny-orbit-spin { to { transform: rotate(360deg); } }
+body.light-theme .new-year-circuit { opacity: .48; }
+@media (max-width: 600px) {
+    .new-year-circuit { width: 58%; right: -2%; top: 24%; opacity: .32; }
+    .new-year-banner::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ny-data-flow, .ny-node, .ny-orbit { animation: none !important; }
+}
