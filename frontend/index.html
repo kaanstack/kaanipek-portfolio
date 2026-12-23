@@ -215,73 +215,65 @@
         <section id="developer-dashboard" class="content-section developer-dashboard" aria-labelledby="dashboardHeading">
             <div class="dashboard-heading">
                 <div>
-                    <span class="dashboard-eyebrow">DEVELOPER / LIVE WORKSPACE</span>
-                    <h2 id="dashboardHeading" data-tr="Çalışma alanım." data-en="Inside my workspace.">Çalışma alanım.</h2>
-                    <p data-tr="Kod, terminal ve sistem araçlarıyla üretim yaptığım dijital masaüstü." data-en="The digital desk where I work with code, terminal tools, and infrastructure.">Kod, terminal ve sistem araçlarıyla üretim yaptığım dijital masaüstü.</p>
+                    <span class="dashboard-eyebrow">PERSONAL / DEVELOPER SPACE</span>
+                    <h2 id="dashboardHeading" data-tr="Çalışma alanım." data-en="My workspace.">Çalışma alanım.</h2>
+                    <p data-tr="Kod, terminal ve altyapı araçlarıyla çalıştığım sade dijital ortam." data-en="A focused digital space for code, terminal work, and infrastructure tools.">Kod, terminal ve altyapı araçlarıyla çalıştığım sade dijital ortam.</p>
                 </div>
-                <span class="dashboard-live"><i></i><span data-tr="WORKSPACE ACTIVE" data-en="WORKSPACE ACTIVE">WORKSPACE ACTIVE</span></span>
+                <span class="dashboard-presence"><i></i><span data-tr="KİŞİSEL ÇALIŞMA ALANI" data-en="PERSONAL WORKSPACE">KİŞİSEL ÇALIŞMA ALANI</span></span>
             </div>
 
-            <div class="workspace-window">
-                <div class="workspace-titlebar">
-                    <div class="workspace-window-dots"><i></i><i></i><i></i></div>
-                    <span>kaan@dev-workspace <b>~/workspace</b></span>
-                    <span class="workspace-title-status"><i></i> LOCAL SESSION</span>
+            <div class="dev-ide">
+                <div class="dev-ide-topbar">
+                    <div class="dev-ide-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <span class="dev-ide-path">kaan <span>/</span> workspace</span>
+                    <span class="dev-ide-mode">LOCAL ENVIRONMENT</span>
                 </div>
-                <div class="workspace-content">
-                    <div class="workspace-editor">
-                        <div class="workspace-tab"><span>⌘</span> system.config.js <i>×</i></div>
-                        <div class="workspace-code">
-                            <div><i>01</i><span><b>const</b> developer = {</span></div>
-                            <div><i>02</i><span>&nbsp;&nbsp;focus: <em>"Enterprise Software"</em>,</span></div>
-                            <div><i>03</i><span>&nbsp;&nbsp;environment: <em>"Linux / Cloud"</em>,</span></div>
-                            <div><i>04</i><span>&nbsp;&nbsp;tools: [<em>"Git"</em>, <em>"Docker"</em>],</span></div>
-                            <div><i>05</i><span>&nbsp;&nbsp;learning: <b>true</b>,</span></div>
-                            <div><i>06</i><span>&nbsp;&nbsp;building: <b>true</b></span></div>
-                            <div><i>07</i><span>};</span></div>
-                            <div><i>08</i><span class="workspace-code-muted">// learn. build. improve.</span></div>
-                            <div><i>09</i><span><b>export default</b> developer;<span class="workspace-caret"></span></span></div>
+                <div class="dev-ide-body">
+                    <div class="dev-editor">
+                        <div class="dev-editor-tabs">
+                            <span class="dev-file-tab"><i>JS</i> profile.js <b>×</b></span>
+                            <span class="dev-editor-tab-muted">README.md</span>
                         </div>
-                        <div class="workspace-editor-footer"><span>JavaScript</span><span>UTF-8</span><span>Ln 9, Col 28</span></div>
+                        <div class="dev-code" aria-label="Illustrative code editor preview">
+                            <div><i>1</i><code><b>const</b> developer = {</code></div>
+                            <div><i>2</i><code>&nbsp;&nbsp;name: <em>"Kaan İpek"</em>,</code></div>
+                            <div><i>3</i><code>&nbsp;&nbsp;studies: <em>"Computer Engineering"</em>,</code></div>
+                            <div><i>4</i><code>&nbsp;&nbsp;interests: [</code></div>
+                            <div><i>5</i><code>&nbsp;&nbsp;&nbsp;&nbsp;<em>"Enterprise Software"</em>,</code></div>
+                            <div><i>6</i><code>&nbsp;&nbsp;&nbsp;&nbsp;<em>"Linux & DevOps"</em>,</code></div>
+                            <div><i>7</i><code>&nbsp;&nbsp;&nbsp;&nbsp;<em>"Cloud Infrastructure"</em></code></div>
+                            <div><i>8</i><code>&nbsp;&nbsp;],</code></div>
+                            <div><i>9</i><code>&nbsp;&nbsp;mindset: <b>true</b> <span class="dev-code-comment">// always learning</span></code></div>
+                            <div><i>10</i><code>};</code></div>
+                            <div><i>11</i><code><b>export default</b> developer;<span class="dev-caret"></span></code></div>
+                        </div>
+                        <div class="dev-editor-status"><span>JavaScript</span><span>UTF-8</span><span>Spaces: 2</span><span>Ln 11, Col 26</span></div>
+                        <div class="dev-terminal">
+                            <div class="dev-terminal-bar"><span data-tr="TERMİNAL" data-en="TERMINAL">TERMİNAL</span><span>zsh</span><span class="dev-terminal-expand">⌃</span></div>
+                            <div class="dev-terminal-line"><i>➜</i><b> whoami</b></div>
+                            <p>computer engineering student</p>
+                            <div class="dev-terminal-line"><i>➜</i><b> cat focus.txt</b></div>
+                            <p>ERP · Linux · DevOps · Infrastructure</p>
+                            <div class="dev-terminal-line"><i>➜</i><span class="dev-terminal-cursor"></span></div>
+                        </div>
                     </div>
-                    <div class="workspace-side">
-                        <div class="workspace-panel">
-                            <div class="workspace-panel-heading"><span data-tr="SİSTEM DURUMU" data-en="SYSTEM STATUS">SİSTEM DURUMU</span><i>•••</i></div>
-                            <div class="workspace-status-row"><span><i class="status-dot"></i> Runtime</span><b>Ready</b></div>
-                            <div class="workspace-status-row"><span><i class="status-dot"></i> Git</span><b>Connected</b></div>
-                            <div class="workspace-status-row"><span><i class="status-dot"></i> Workspace</span><b>Active</b></div>
-                        </div>
-                        <div class="workspace-panel workspace-stack-panel">
-                            <div class="workspace-panel-heading"><span data-tr="ARAÇLAR" data-en="TOOLBOX">ARAÇLAR</span><i>⌘</i></div>
-                            <div class="workspace-tool-list"><span>VS Code</span><span>Git</span><span>Linux</span><span>Docker</span><span>Supabase</span><span>Cloudflare</span></div>
-                        </div>
-                    </div>
+                    <aside class="dev-sidebar">
+                        <section class="dev-side-card">
+                            <div class="dev-side-title"><span data-tr="ŞU ANKİ ODAĞIM" data-en="CURRENT FOCUS">ŞU ANKİ ODAĞIM</span><span>01</span></div>
+                            <div class="dev-focus-item"><i>01</i><div><b>Enterprise Software</b><small data-tr="ERP ve iş süreçleri" data-en="ERP & business processes">ERP ve iş süreçleri</small></div></div>
+                            <div class="dev-focus-item"><i>02</i><div><b>Infrastructure</b><small data-tr="Linux, ağ ve bulut" data-en="Linux, networking & cloud">Linux, ağ ve bulut</small></div></div>
+                            <div class="dev-focus-item"><i>03</i><div><b>DevOps</b><small data-tr="Otomasyon ve dağıtım" data-en="Automation & delivery">Otomasyon ve dağıtım</small></div></div>
+                        </section>
+                        <section class="dev-side-card">
+                            <div class="dev-side-title"><span data-tr="ARAÇ ÇANTASI" data-en="TOOLKIT">ARAÇ ÇANTASI</span><span>02</span></div>
+                            <div class="dev-tool-cloud"><span>VS Code</span><span>Git</span><span>Linux</span><span>Docker</span><span>Supabase</span><span>Cloudflare</span></div>
+                        </section>
+                        <a class="dev-side-link" href="#experience" data-dashboard-target="experience"><span data-tr="Teknik odağımı keşfet" data-en="Explore my technical focus">Teknik odağımı keşfet</span><b>↗</b></a>
+                    </aside>
                 </div>
-                <div class="workspace-terminal">
-                    <div class="workspace-terminal-head"><span>TERMINAL</span><span>zsh — 80 × 24</span></div>
-                    <div><i>➜</i> <b>whoami</b></div>
-                    <p>kaan · computer engineering student</p>
-                    <div><i>➜</i> <b>cat current-focus.txt</b></div>
-                    <p>ERP systems · Linux · DevOps · infrastructure</p>
-                    <div><i>➜</i> <b> <span class="workspace-terminal-cursor"></span></b></div>
-                </div>
+                <div class="dev-ide-footer"><span><i></i> <span data-tr="Çalışma alanı önizlemesi" data-en="Workspace preview">Çalışma alanı önizlemesi</span></span><span>UTF-8</span><span>JavaScript</span><span>TR / EN</span></div>
             </div>
-
-            <div class="workspace-bottom">
-                <div class="workspace-ambient-scene" aria-hidden="true">
-                    <div class="ambient-monitor"><span></span><i></i></div>
-                    <div class="ambient-desk"></div>
-                    <div class="ambient-lamp"></div>
-                    <div class="ambient-plant"><i></i><i></i><i></i></div>
-                    <div class="ambient-glow"></div>
-                </div>
-                <div class="workspace-bottom-copy">
-                    <span class="dashboard-eyebrow" data-tr="GÜNLÜK RUTİN" data-en="DAILY ROUTINE">GÜNLÜK RUTİN</span>
-                    <strong data-tr="Öğren. Dene. Geliştir." data-en="Learn. Experiment. Improve.">Öğren. Dene. Geliştir.</strong>
-                    <p data-tr="Her gün daha iyi sistemler kurmak için küçük adımlar." data-en="Small steps every day toward building better systems.">Her gün daha iyi sistemler kurmak için küçük adımlar.</p>
-                </div>
-                <button type="button" data-dashboard-target="experience" data-tr="Teknik odağım ↗" data-en="Technical focus ↗">Teknik odağım ↗</button>
-            </div>
+            <p class="dev-workspace-note" data-tr="Bu alan, kullandığım araçları ve teknik odağımı temsil eden tasarımsal bir önizlemedir; gerçek cihaz telemetrisi veya çalışan bir terminal değildir." data-en="A visual snapshot of my tools and technical interests — not live device telemetry or an executable terminal.">Bu alan, kullandığım araçları ve teknik odağımı temsil eden tasarımsal bir önizlemedir; gerçek cihaz telemetrisi veya çalışan bir terminal değildir.</p>
         </section>
 
         <!-- DENEYİM & TEKNİK YETKİNLİKLER -->
