@@ -1,12 +1,29 @@
 (() => {
   "use strict";
 
+  // Hide the seasonal 2027 showcase after 00:00 Türkiye time on 7 January 2027.
+  // 2027-01-07 00:00 at UTC+03:00 equals 2027-01-06 21:00 UTC.
+  const seasonalShowcase = document.getElementById("new-year-showcase");
+  const showcaseExpiry = Date.parse("2027-01-06T21:00:00.000Z");
+  const hideExpiredShowcase = () => {
+    if (!seasonalShowcase || Date.now() < showcaseExpiry) return false;
+    seasonalShowcase.style.display = "none";
+    return true;
+  };
+  if (hideExpiredShowcase()) return;
+
+
   const output = document.getElementById("newYearCountdown");
   if (!output) return;
 
   const target = new Date(2027, 0, 1, 0, 0, 0, 0);
   const isEnglish = () => document.documentElement.lang.toLowerCase().startsWith("en");
+  let countdownInterval;
   const render = () => {
+    if (hideExpiredShowcase()) {
+      if (countdownInterval) window.clearInterval(countdownInterval);
+      return;
+    }
     const remaining = target.getTime() - Date.now();
     if (remaining <= 0) {
       output.textContent = isEnglish() ? "Happy New Year!" : "Mutlu yıllar!";
@@ -25,7 +42,7 @@
   };
 
   render();
-  window.setInterval(render, 1000);
+  countdownInterval = window.setInterval(render, 1000);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
 
