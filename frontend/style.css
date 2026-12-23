@@ -3181,3 +3181,14 @@ body.portfolio-section-view #contact.footer { display: none !important; }
 .ny-experience.is-revealed .ny-experience-visual::before { animation:ny-particle-core 1.35s .08s ease-out both; }
 @keyframes ny-particle-core { 0% { opacity:0; transform:scale(0) translateY(42px); } 28% { opacity:1; transform:scale(2.2) translateY(0); } 72% { opacity:.9; transform:scale(1.3); } 100% { opacity:0; transform:scale(18); } }
 @media(prefers-reduced-motion:reduce) { .ny-boot-sequence span { transition:none; }.ny-experience.is-revealed .ny-experience-visual::before { animation:none; opacity:.25; } }
+
+
+/* Ticket submit control — compact launch icon with restrained motion */
+.ticket-submit-button { display:inline-flex; align-items:center; justify-content:center; gap:.62rem; min-width:168px; }
+.ticket-submit-icon { width:19px; height:19px; flex:0 0 auto; overflow:visible; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; transition:transform .22s ease,filter .22s ease; }
+.ticket-submit-button:hover .ticket-submit-icon,
+.ticket-submit-button:focus-visible .ticket-submit-icon { transform:translate(2px,-2px) rotate(8deg); filter:drop-shadow(0 0 5px rgba(125,225,226,.65)); }
+.ticket-submit-button:active .ticket-submit-icon { transform:translate(3px,-3px) scale(.92); }
+.ticket-submit-button[disabled] .ticket-submit-icon { animation:ticket-launch-pulse .8s ease-in-out infinite alternate; }
+@keyframes ticket-launch-pulse { to { transform:translate(1px,-2px) scale(1.08); filter:drop-shadow(0 0 7px rgba(125,225,226,.8)); } }
+@media(prefers-reduced-motion:reduce) { .ticket-submit-icon,.ticket-submit-button:hover .ticket-submit-icon { transition:none; }.ticket-submit-button[disabled] .ticket-submit-icon { animation:none; } }
