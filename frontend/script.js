@@ -342,12 +342,73 @@ document.addEventListener('DOMContentLoaded', () => {
         menuToggle.setAttribute('aria-expanded', String(isOpen));
         menuToggle.setAttribute('aria-label', isOpen ? 'Menüyü Kapat' : 'Menüyü Aç');
     });
-    primaryNav?.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-            primaryNav.classList.remove('is-open');
-            menuToggle?.setAttribute('aria-expanded', 'false');
-            menuToggle?.setAttribute('aria-label', 'Menüyü Aç');
+    const closeMobileNav = () => {
+        primaryNav?.classList.remove('is-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        menuToggle?.setAttribute('aria-label', 'Menüyü Aç');
+    };
+
+    const sectionAliases = {
+        about: 'about', experience: 'experience',
+        journal: 'development-log', journey: 'development-log',
+        projects: 'projects', github: 'github-activity',
+        news: 'news', contact: 'ticket', ticket: 'ticket'
+    };
+
+    window.navigatePortfolio = (target = 'home', options = {}) => {
+        const normalized = String(target || 'home').replace(/^#/, '').toLowerCase();
+        const sectionId = normalized === 'home' || normalized === 'top'
+            ? null : (sectionAliases[normalized] || normalized);
+        const section = sectionId ? document.getElementById(sectionId) : null;
+        const isHome = !sectionId;
+
+        if (!isHome && (!section || !document.querySelector('#top > section#' + CSS.escape(sectionId)))) return false;
+
+        document.body.classList.toggle('portfolio-home-view', isHome);
+        document.body.classList.toggle('portfolio-section-view', !isHome);
+        document.querySelectorAll('#top > section').forEach(item => {
+            item.classList.toggle('is-view-active', !isHome && item === section);
         });
+
+        document.querySelectorAll('#primaryNav a').forEach(link => {
+            const linkId = (link.getAttribute('href') || '').slice(1);
+            const activeId = sectionAliases[linkId] || linkId;
+            const active = !isHome && activeId === sectionId;
+            link.classList.toggle('is-current', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+
+        closeMobileNav();
+        if (options.updateHistory !== false) {
+            const nextHash = isHome ? '#top' : '#' + sectionId;
+            if (window.location.hash !== nextHash) history.pushState({ portfolioView: isHome ? 'home' : sectionId }, '', nextHash);
+        }
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        return true;
+    };
+
+    primaryNav?.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            window.navigatePortfolio(link.getAttribute('href'));
+        });
+    });
+
+    document.querySelector('.brand[href="#top"]')?.addEventListener('click', event => {
+        event.preventDefault();
+        window.navigatePortfolio('home');
+    });
+
+    document.querySelectorAll('.hero-actions a[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            window.navigatePortfolio(link.getAttribute('href'));
+        });
+    });
+
+    window.addEventListener('popstate', () => {
+        window.navigatePortfolio(window.location.hash || 'home', { updateHistory: false });
     });
 
     // Dil Seçimi
