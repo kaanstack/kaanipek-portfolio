@@ -2793,6 +2793,60 @@ body.light-theme .new-year-showcase { background: radial-gradient(ellipse at 50%
     transition: transform .45s cubic-bezier(.2,.8,.2,1);
 }
 .ny-experience[aria-hidden="false"] .ny-experience-card { transform: translateY(0) scale(1); }
+
+/* A more memorable, cinematic reveal — visual centerpiece instead of a text-only card. */
+.ny-experience-card::before {
+    content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 12% 20%,rgba(255,255,255,.8) 0 1px,transparent 1.8px),
+      radial-gradient(circle at 82% 18%,rgba(139,228,224,.9) 0 1px,transparent 2px),
+      radial-gradient(circle at 22% 76%,rgba(214,180,112,.75) 0 1px,transparent 2px),
+      radial-gradient(circle at 76% 80%,rgba(255,255,255,.7) 0 1px,transparent 2px),
+      radial-gradient(circle at 50% 48%,rgba(35,142,164,.2),transparent 48%);
+    background-size:190px 190px,240px 240px,220px 220px,270px 270px,auto;
+    opacity:.8;
+}
+.ny-experience-card::after {
+    content:""; position:absolute; z-index:1; inset:-40% -80%; pointer-events:none;
+    background:linear-gradient(110deg,transparent 42%,rgba(139,228,224,.045) 49%,rgba(255,255,255,.1) 50%,rgba(139,228,224,.045) 51%,transparent 58%);
+    transform:translateX(-55%) rotate(-8deg);
+}
+.ny-experience.is-revealed .ny-experience-card::after { animation:ny-card-sheen 2.4s .35s ease-out both; }
+.ny-experience-visual { position:relative; display:grid; place-items:center; width:min(100%,570px); min-height:220px; margin:0 auto .35rem; isolation:isolate; }
+.ny-experience-year {
+    position:relative; z-index:2; display:block; margin:0;
+    font-size:clamp(6.5rem,21vw,11.5rem); line-height:.92;
+    letter-spacing:-.105em; padding-right:.1em;
+    background:linear-gradient(180deg,#fff 8%,#b8f4f1 48%,#5cb7c8 72%,#d6b470 100%);
+    -webkit-background-clip:text; background-clip:text;
+    filter:drop-shadow(0 0 18px rgba(56,189,248,.32)) drop-shadow(0 0 58px rgba(105,215,176,.16));
+    animation:ny-year-arrive 1.15s .12s cubic-bezier(.16,1,.3,1) both;
+}
+.ny-visual-kicker { position:absolute; z-index:2; top:10px; color:#9bbdc6; font:700 .58rem ui-monospace,monospace; letter-spacing:.32em; }
+.ny-visual-baseline { position:absolute; z-index:1; bottom:21px; width:min(72%,390px); height:1px; background:linear-gradient(90deg,transparent,rgba(139,228,224,.75),rgba(214,180,112,.65),transparent); box-shadow:0 0 18px rgba(105,215,176,.35); }
+.ny-visual-orbit { position:absolute; z-index:0; left:50%; top:51%; width:min(76vw,490px); aspect-ratio:1; border:1px solid rgba(111,218,220,.18); border-radius:50%; transform:translate(-50%,-50%) rotateX(68deg) rotate(-22deg); box-shadow:0 0 0 22px rgba(56,189,248,.018),inset 0 0 25px rgba(56,189,248,.035); }
+.ny-visual-orbit-two { width:min(57vw,370px); border-color:rgba(214,180,112,.2); transform:translate(-50%,-50%) rotateX(68deg) rotate(34deg); }
+.ny-experience-reveal h2 { position:relative; z-index:2; margin:.4rem auto .65rem; font-size:clamp(1.25rem,3.7vw,2rem); letter-spacing:-.04em; }
+.ny-experience-reveal p { position:relative; z-index:2; max-width:470px; margin:0 auto; }
+.ny-experience-signoff { display:block; margin-top:1.25rem; color:#80cfc9; font:700 .58rem ui-monospace,monospace; letter-spacing:.24em; }
+.ny-experience.is-revealed .ny-visual-orbit-one { animation:ny-orbit-turn 18s linear infinite; }
+.ny-experience.is-revealed .ny-visual-orbit-two { animation:ny-orbit-turn 24s linear infinite reverse; }
+.ny-experience-particles i { width:5px; height:5px; box-shadow:0 0 18px 5px rgba(56,189,248,.72); }
+@keyframes ny-year-arrive { from { opacity:0; transform:translateY(28px) scale(.82); filter:blur(12px); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes ny-orbit-turn { to { rotate:360deg; } }
+@keyframes ny-card-sheen { 0% { transform:translateX(-55%) rotate(-8deg); opacity:0; } 25% { opacity:1; } 100% { transform:translateX(55%) rotate(-8deg); opacity:0; } }
+@media(max-width:600px) {
+    .ny-experience-visual { min-height:175px; margin-bottom:.2rem; }
+    .ny-experience-year { font-size:clamp(5.5rem,25vw,8rem); }
+    .ny-visual-kicker { top:4px; font-size:.52rem; }
+    .ny-visual-baseline { bottom:13px; }
+    .ny-experience-signoff { margin-top:1rem; font-size:.52rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .ny-experience.is-revealed .ny-experience-card::after,
+    .ny-experience-year,.ny-experience.is-revealed .ny-visual-orbit-one,
+    .ny-experience.is-revealed .ny-visual-orbit-two { animation:none !important; }
+}
 .ny-experience-close {
     position: absolute; z-index: 5; top: 16px; right: 18px;
     width: 42px; height: 42px; border-radius: 50%;
