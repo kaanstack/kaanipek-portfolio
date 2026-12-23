@@ -2447,3 +2447,61 @@ body.light-theme .assistant-form { background:rgba(238,245,247,.82); }
 @media(prefers-reduced-motion:reduce) {
   .assistant-toggle,.assistant-panel,.assistant-close,.assistant-suggestions button,.assistant-send { transition:none; }
 }
+
+
+/* NEW YEAR 2027 — subtle seasonal hero accent */
+.new-year-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 780px;
+    margin-top: 2.4rem;
+    padding: 1.15rem 1.35rem;
+    overflow: hidden;
+    border: 1px solid rgba(214, 180, 112, .22);
+    border-radius: 13px;
+    background: linear-gradient(110deg, rgba(214, 180, 112, .075), rgba(255,255,255,.018) 58%, rgba(105,215,162,.045));
+    box-shadow: 0 12px 36px rgba(0,0,0,.1);
+}
+.new-year-banner::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: 12%;
+    top: -145px;
+    border: 1px solid rgba(214, 180, 112, .14);
+    border-radius: 50%;
+    box-shadow: 0 0 0 18px rgba(214,180,112,.025), 0 0 0 38px rgba(214,180,112,.018);
+    pointer-events: none;
+}
+.new-year-kicker {
+    position: absolute;
+    top: .55rem;
+    left: 1.35rem;
+    color: #d6b470;
+    font-size: .61rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+.new-year-copy { display: flex; align-items: center; gap: .9rem; padding-top: .55rem; }
+.new-year-spark { color: #d6b470; font-size: 1.55rem; text-shadow: 0 0 18px rgba(214,180,112,.38); }
+.new-year-copy strong { display: block; color: var(--text-primary); font-size: .98rem; letter-spacing: -.02em; }
+.new-year-copy p { margin-top: .16rem; color: var(--text-secondary); font-size: .8rem; }
+.new-year-countdown { position: relative; z-index: 1; flex: 0 0 auto; text-align: right; }
+.new-year-countdown-label { display: block; margin-bottom: .18rem; color: var(--text-secondary); font-size: .68rem; }
+.new-year-countdown strong { color: #d6b470; font-variant-numeric: tabular-nums; font-size: .88rem; letter-spacing: .035em; }
+body.light-theme .new-year-banner { background: linear-gradient(110deg, rgba(175,129,43,.075), rgba(255,255,255,.82) 58%, rgba(22,134,91,.035)); border-color: rgba(175,129,43,.22); }
+body.light-theme .new-year-copy strong { color: var(--text-primary); }
+@media (max-width: 600px) {
+    .new-year-banner { align-items: flex-start; flex-direction: column; gap: .8rem; margin-top: 1.8rem; padding: 1.05rem 1rem; }
+    .new-year-kicker { left: 1rem; }
+    .new-year-copy { gap: .65rem; }
+    .new-year-countdown { width: 100%; display: flex; align-items: center; justify-content: space-between; text-align: left; padding-top: .65rem; border-top: 1px solid var(--border-color); }
+    .new-year-countdown-label { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .new-year-banner::after { display: none; }
+}
