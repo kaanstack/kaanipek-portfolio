@@ -418,6 +418,13 @@
             </div>
 
             <div class="card ticket-card">
+                <div class="ticket-send-stage" id="ticketSendStage" hidden aria-hidden="true">
+                    <div class="ticket-send-scene" aria-live="polite">
+                        <div class="ticket-envelope" aria-hidden="true"><span></span><i></i></div>
+                        <p id="ticketSendStatus" data-tr="Dijital mektubun yola çıkıyor…" data-en="Your digital letter is on its way…">Dijital mektubun yola çıkıyor…</p>
+                        <small data-tr="GÜVENLİ İLETİM KANALI" data-en="SECURE DELIVERY CHANNEL">GÜVENLİ İLETİM KANALI</small>
+                    </div>
+                </div>
                 <form name="ticket" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="ticketForm" class="ticket-form">
                     <input type="hidden" name="form-name" value="ticket">
                     <input type="hidden" name="ticket-id" id="hiddenTicketId">
@@ -524,6 +531,11 @@
             <div class="ny-experience-orbit ny-experience-orbit-b"></div>
             <div class="ny-experience-content">
                 <span class="ny-experience-eyebrow" data-tr="YENİ BİR BAŞLANGIÇ" data-en="A FRESH BEGINNING">YENİ BİR BAŞLANGIÇ</span>
+                <div class="ny-boot-sequence" id="nyBootSequence" hidden aria-live="polite">
+                    <span data-tr="2027 başlatılıyor…" data-en="Initializing 2027…">2027 başlatılıyor…</span>
+                    <span data-tr="Sistemler kontrol ediliyor" data-en="Checking systems">Sistemler kontrol ediliyor</span>
+                    <span data-tr="Yeni dönem hazırlanıyor" data-en="Preparing the next chapter">Yeni dönem hazırlanıyor</span>
+                </div>
                 <div class="ny-experience-count" id="nyExperienceCount" aria-live="assertive">3</div>
                 <div class="ny-experience-reveal" id="nyExperienceReveal" hidden>
                     <div class="ny-experience-visual" aria-hidden="true">
