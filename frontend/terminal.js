@@ -10,8 +10,9 @@
   const copy = {
     tr: {
       welcome: "Portföy terminaline bağlandın. Başlamak için help yaz.",
-      help: "Komutlar: help, home, about, experience, skills, projects, journey, github, news, contact, clear",
+      help: "Komutlar: help, home, dashboard, about, experience, skills, projects, journey, github, news, contact, clear",
       home: "Ana sayfa açılıyor.",
+      dashboard: "Geliştirici çalışma alanı açılıyor.",
       experience: "Deneyim bölümü açılıyor.",
       github: "GitHub etkinliği açılıyor.",
       news: "Teknoloji gündemi açılıyor.",
@@ -27,6 +28,7 @@
       welcome: "Connected to the portfolio terminal. Type help to get started.",
       help: "Commands: help, home, about, experience, skills, projects, journey, github, news, contact, clear",
       home: "Opening the home view.",
+      dashboard: "Opening the developer workspace.",
       experience: "Opening the experience section.",
       github: "Opening GitHub activity.",
       news: "Opening technology news.",
@@ -62,7 +64,7 @@
     }
 
     const navigationCommands = {
-      home: "home", about: "about", experience: "experience", skills: "experience",
+      home: "home", dashboard: "developer-dashboard", about: "about", experience: "experience", skills: "experience",
       projects: "projects", journey: "journal", journal: "journal",
       github: "github", news: "news", contact: "contact"
     };
