@@ -26,7 +26,7 @@
     },
     en: {
       welcome: "Connected to the portfolio terminal. Type help to get started.",
-      help: "Commands: help, home, about, experience, skills, projects, journey, github, news, contact, clear",
+      help: "Commands: help, home, dashboard, about, experience, skills, projects, journey, github, news, contact, clear",
       home: "Opening the home view.",
       dashboard: "Opening the developer workspace.",
       experience: "Opening the experience section.",
