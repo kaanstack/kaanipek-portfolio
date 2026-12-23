@@ -400,6 +400,13 @@ document.addEventListener('DOMContentLoaded', () => {
         window.navigatePortfolio('home');
     });
 
+    document.querySelectorAll('[data-dashboard-target]').forEach(control => {
+        control.addEventListener('click', event => {
+            event.preventDefault();
+            window.navigatePortfolio(control.getAttribute('data-dashboard-target'));
+        });
+    });
+
     document.querySelectorAll('.hero-actions a[href^="#"]').forEach(link => {
         link.addEventListener('click', event => {
             event.preventDefault();
