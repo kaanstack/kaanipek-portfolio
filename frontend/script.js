@@ -482,6 +482,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const ticketText = document.getElementById('ticketSuccessText');
     const hiddenIdInput = document.getElementById('hiddenTicketId');
     const ticketError = document.getElementById('ticketError');
+    const ticketCard = ticketForm?.closest('.ticket-card');
+    const ticketSendStage = document.getElementById('ticketSendStage');
+    const ticketSendStatus = document.getElementById('ticketSendStatus');
     const ticketSubmitButton = ticketForm?.querySelector('button[type="submit"]');
     const supabaseHeaders = {
         apikey: SUPABASE_ANON_KEY,
@@ -498,6 +501,13 @@ document.addEventListener('DOMContentLoaded', () => {
             ticketError.textContent = '';
         }
         const originalButtonText = ticketSubmitButton?.textContent || '';
+        if (ticketSendStage) {
+            ticketSendStage.hidden = false;
+            ticketSendStage.setAttribute('aria-hidden', 'false');
+            ticketSendStage.classList.remove('is-sent');
+            ticketCard?.classList.add('is-sending-ticket');
+            ticketSendStatus.textContent = currentLang === 'tr' ? 'Dijital mektubun yola çıkıyor…' : 'Your digital letter is on its way…';
+        }
         if (ticketSubmitButton) {
             ticketSubmitButton.disabled = true;
             ticketSubmitButton.textContent = currentLang === 'tr' ? 'Gönderiliyor…' : 'Sending…';
@@ -546,16 +556,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.warn('Netlify backup submission failed; ticket is safely stored in Supabase.', backupError);
             }
 
+            if (ticketSendStage) {
+                ticketSendStage.classList.add('is-sent');
+                ticketSendStatus.textContent = currentLang === 'tr' ? 'Mektup güvenle teslim edildi.' : 'Your letter was delivered securely.';
+                await new Promise(resolve => setTimeout(resolve, 850));
+            }
             ticketBadge.textContent = `#${ticketNumber}`;
             ticketText.textContent = currentLang === 'tr'
                 ? `Talebiniz başarıyla kaydedildi. Takip numaranız: #${ticketNumber}. Bu numarayı saklayın.`
                 : `Your request has been saved. Your reference number is #${ticketNumber}. Please keep it safe.`;
 
             ticketForm.hidden = true;
+            if (ticketSendStage) {
+                ticketSendStage.hidden = true;
+                ticketSendStage.setAttribute('aria-hidden', 'true');
+                ticketCard?.classList.remove('is-sending-ticket');
+            }
             successBox.hidden = false;
             successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (error) {
             console.error('Ticket submission failed:', error);
+            if (ticketSendStage) {
+                ticketSendStage.hidden = true;
+                ticketSendStage.setAttribute('aria-hidden', 'true');
+                ticketCard?.classList.remove('is-sending-ticket');
+            }
             if (hiddenIdInput) hiddenIdInput.value = '';
             if (ticketError) {
                 ticketError.textContent = currentLang === 'tr'
