@@ -3013,3 +3013,19 @@ body.light-theme .portfolio-terminal {
 @media(prefers-reduced-motion:reduce) {
     .terminal-run-button { transition: none; }
 }
+
+
+/* Portfolio navigation: compact home view and focused section views. */
+body.portfolio-home-view #top > section:not(#about):not(#new-year-showcase):not(#interactive-terminal),
+body.portfolio-home-view #contact.footer,
+body.portfolio-section-view #top > section:not(.is-view-active),
+body.portfolio-section-view #contact.footer { display: none !important; }
+#primaryNav a.is-current { color: #8be4e0; }
+#primaryNav a.is-current::after { transform: scaleX(1); }
+.terminal-output, .portfolio-terminal { min-width: 0; box-sizing: border-box; }
+.portfolio-terminal { overflow: hidden; }
+.terminal-output p {
+    width: 100%; max-width: 100%; min-width: 0;
+    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+    box-sizing: border-box;
+}
