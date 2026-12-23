@@ -474,7 +474,14 @@
                     <p id="ticketError" class="form-error" role="alert" hidden></p>
                     <div class="ticket-footer">
                         <span class="muted-date" data-tr="Web sitesi üzerinden güvenli form gönderimi" data-en="Secure form submission through this website">Web sitesi üzerinden güvenli form gönderimi</span>
-                        <button type="submit" class="btn btn-primary" data-tr="🚀 Ticket Gönder" data-en="🚀 Submit Ticket">🚀 Ticket Gönder</button>
+                        <button type="submit" class="btn btn-primary ticket-submit-button">
+                            <svg class="ticket-submit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M12.2 2.4c3.2 2.1 5.1 5.5 5.2 9.2l-5.1 5.1-5.2-5.2c.1-3.7 2-7 5.1-9.1Z" />
+                                <path d="m7.1 11.5-3.4 1.2 2.1 3.1M17.3 11.5l3.1 1.2-2 3.1M10 16.1l-.8 4.5 3-2.2 3 2.2-.8-4.5" />
+                                <circle cx="12.2" cy="8.4" r="1.5" />
+                            </svg>
+                            <span data-tr="Ticket Gönder" data-en="Submit Ticket">Ticket Gönder</span>
+                        </button>
                     </div>
                 </form>
 
@@ -495,7 +502,7 @@
                     <form id="ticketLookupForm" class="ticket-lookup-form">
                         <div class="form-group">
                             <label for="ticketLookupNumber" data-tr="Takip Numarası" data-en="Reference Number">Takip Numarası</label>
-                            <input type="text" id="ticketLookupNumber" name="ticketNumber" required maxlength="48" autocomplete="off" placeholder="#VKI-2026-...">
+                            <input type="text" id="ticketLookupNumber" name="ticketNumber" required maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="#VKI-2026-...">
                         </div>
                         <button type="submit" class="btn btn-secondary" data-tr="Durumu Sorgula" data-en="Check Status">Durumu Sorgula</button>
                     </form>
