@@ -637,11 +637,11 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const normalizedReference = lookupInput.value
                 .normalize('NFKC')
-                .replace(/[\\s#-]+/g, (match) => match.includes('-') ? '-' : '')
+                .replace(/[\s#]/g, '')
                 .replace(/[^a-zA-Z0-9-]/g, '')
                 .toUpperCase()
                 .replace(/^#+/, '');
-            if (!/^VKI-\\d{4}-[A-F0-9]{32}$/.test(normalizedReference)) {
+            if (!/^VKI-\d{4}-[A-F0-9]{32}$/.test(normalizedReference)) {
                 lookupError.textContent = currentLang === 'tr'
                     ? 'Takip numarası biçimi geçersiz. #VKI-YYYY- ve 32 karakterlik kodun tamamını girin.'
                     : 'Invalid reference format. Enter the full #VKI-YYYY- reference and its 32-character code.';
