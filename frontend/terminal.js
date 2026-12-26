@@ -63,6 +63,13 @@
       return;
     }
 
+    // Hidden shortcut: opens the existing admin login; it does not bypass authentication.
+    if (command === "sudo admin") {
+      addLine(isEnglish() ? "Opening the secure management sign-in..." : "Güvenli yönetim girişi açılıyor...");
+      window.location.assign("/admin.html");
+      return;
+    }
+
     const navigationCommands = {
       home: "home", dashboard: "developer-dashboard", about: "about", experience: "experience", skills: "experience",
       projects: "projects", journey: "journal", journal: "journal",
