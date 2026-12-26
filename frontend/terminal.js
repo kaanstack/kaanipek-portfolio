@@ -63,8 +63,8 @@
       return;
     }
 
-    // Hidden shortcut: opens the existing admin login; it does not bypass authentication.
-    if (command === "sudo admin") {
+    // Hidden shortcut: the exact "admin" command opens the existing login without bypassing authentication.
+    if (command === "admin") {
       addLine(isEnglish() ? "Opening the secure management sign-in..." : "Güvenli yönetim girişi açılıyor...");
       window.location.assign("/admin.html");
       return;
